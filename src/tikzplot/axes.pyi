@@ -358,7 +358,7 @@ class BaseAxes:
         """
         ...
 
-    def text(self, x: float, y: float, s: str, alpha: float = 1, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., fontsize: Optional[FontSize] = ..., size: Optional[FontSize] = ..., backgroundcolor: Optional[ColorLike] = ..., horizontalalignment: Literal["left", "center", "right"] = "center", ha: Literal["left", "center", "right"] = "center", verticalalignment: Literal["bottom", "center", "top"] = "center", va: Literal["bottom", "center", "top"] = "center", rotation: float = 0, label: Optional[str] = ...) -> None:
+    def text(self, x: float, y: float, s: str, alpha: float = 1, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., fontsize: Optional[FontSize] = ..., on_top: bool = True, size: Optional[FontSize] = ..., backgroundcolor: Optional[ColorLike] = ..., horizontalalignment: Literal["left", "center", "right"] = "center", ha: Literal["left", "center", "right"] = "center", verticalalignment: Literal["bottom", "center", "top"] = "center", va: Literal["bottom", "center", "top"] = "center", rotation: float = 0, label: Optional[str] = ...) -> None:
         """
         Add text to the selected axis.
 
@@ -487,10 +487,11 @@ class BaseAxes:
         align: Literal["left", "mid", "right"] = ...,
         stacked: bool = False,
         fill: bool = True,
-        hatch: str = ...,
-        hatch_color: ColorLike = ...,
-        hatch_linewidth: float = ...,
-        hatch_distance: float = ...,
+        hatch: str|Sequence[str] = ...,
+        hatch_color: ColorLike|Sequence[ColorLike] = ...,
+        hatch_linewidth: float|Sequence[float] = ...,
+        hatch_distance: float|Sequence[float] = ...,
+        label: Optional[str|Sequence[str]] = ...,
         #**kwargs: Any
     ) -> Sequence[Graph]: 
         """
@@ -537,27 +538,30 @@ class BaseAxes:
         fill: bool, optional
             If True (default), the bars are filled. If False, only the edges of the bars are drawn.
 
-        hatch: str, optional
+        hatch: str or sequence of str, optional
             The hatch pattern to use for filling the bars. Can be a string of characters that define the hatch pattern (e.g., '/', '\\', '|', '-', '+', 'x', '.', '*'). If not provided, no hatching is applied.
 
-        hatch_color: ColorLike, optional
+        hatch_color: ColorLike or sequence of ColorLike, optional
             The color of the hatch pattern. If not provided, the default color cycle is used.
 
-        hatch_linewidth: float, optional
+        hatch_linewidth: float or sequence of float, optional
             The line width of the hatch pattern in points. If not provided, the default line width is used.
 
-        hatch_distance: float, optional
+        hatch_distance: float or sequence of float, optional
             The distance between hatch lines in points. If not provided, the default distance is used.
+
+        label: str or sequence of str, optional
+            The label(s) for the dataset(s). If not provided, no labels are assigned.
         """
         ...
 
-    def bar(self, x: ArrayLike | float, height: ArrayLike | float, width: ArrayLike | float = 0.8, bottom: ArrayLike | float = 0.0, *, align: Literal["center", "edge"] = "center", alpha: Optional[float | Sequence[float]] = ..., color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, facecolor: Optional[ColorLike] = None, fc: Optional[ColorLike] = None, edgecolor: Optional[ColorLike] = None, ec: Optional[ColorLike] = None, linewidth: Optional[float] = None, lw: Optional[float] = None, tick_label: Optional[str] = None, label: Optional[str] = None, xerr: Optional[ArrayLike] = None, yerr: Optional[ArrayLike] = None, ecolor: Optional[ColorLike] = None, capsize: Optional[float] = None, hatch: Optional[str] = None, hatch_color: Optional[ColorLike] = None, hatch_linewidth: Optional[float] = None, hatch_distance: Optional[float] = None) -> Graph:
+    def bar(self, x: ArrayLike | float | Sequence[str], height: ArrayLike | float, width: ArrayLike | float = 0.8, bottom: ArrayLike | float = 0.0, *, align: Literal["center", "edge"] = "center", alpha: Optional[float | Sequence[float]] = ..., color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, facecolor: Optional[ColorLike] = None, fc: Optional[ColorLike] = None, edgecolor: Optional[ColorLike] = None, ec: Optional[ColorLike] = None, linewidth: Optional[float] = None, lw: Optional[float] = None, tick_label: Optional[str] = None, label: Optional[str] = None, xerr: Optional[ArrayLike] = None, yerr: Optional[ArrayLike] = None, ecolor: Optional[ColorLike] = None, capsize: Optional[float] = None, hatch: Optional[str] = None, hatch_color: Optional[ColorLike] = None, hatch_linewidth: Optional[float] = None, hatch_distance: Optional[float] = None) -> Graph:
         """
         Draw a bar plot to the selected axis.
 
         Parameters
         ----------
-        x: ArrayLike or float
+        x: ArrayLike or float or sequence of str
             X coordinates or labels of the bars
         
         height: ArrayLike or float
@@ -616,13 +620,13 @@ class BaseAxes:
 
         """
 
-    def barh(self, y: ArrayLike | float, width: ArrayLike | float, height: ArrayLike | float = 0.8, left: ArrayLike | float = 0.0, *, align: Literal["center", "edge"] = "center", alpha: Optional[float | Sequence[float]] = ..., color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, facecolor: Optional[ColorLike] = None, fc: Optional[ColorLike] = None, edgecolor: Optional[ColorLike] = None, ec: Optional[ColorLike] = None, linewidth: Optional[float] = None, lw: Optional[float] = None, tick_label: Optional[str | list[str]] = None, label: Optional[str] = None, xerr: Optional[ArrayLike] = None, yerr: Optional[ArrayLike] = None, ecolor: Optional[ColorLike] = None, capsize: Optional[float] = None, hatch: Optional[str] = None, hatch_color: Optional[ColorLike] = None, hatch_linewidth: Optional[float] = None, hatch_distance: Optional[float] = None) -> Graph:
+    def barh(self, y: ArrayLike | float | Sequence[str], width: ArrayLike | float, height: ArrayLike | float = 0.8, left: ArrayLike | float = 0.0, *, align: Literal["center", "edge"] = "center", alpha: Optional[float | Sequence[float]] = ..., color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, facecolor: Optional[ColorLike] = None, fc: Optional[ColorLike] = None, edgecolor: Optional[ColorLike] = None, ec: Optional[ColorLike] = None, linewidth: Optional[float] = None, lw: Optional[float] = None, tick_label: Optional[str | list[str]] = None, label: Optional[str] = None, xerr: Optional[ArrayLike] = None, yerr: Optional[ArrayLike] = None, ecolor: Optional[ColorLike] = None, capsize: Optional[float] = None, hatch: Optional[str] = None, hatch_color: Optional[ColorLike] = None, hatch_linewidth: Optional[float] = None, hatch_distance: Optional[float] = None) -> Graph:
         """
         Draw a horizontal bar plot to the selected axis.
 
         Parameters
         ----------
-        y: ArrayLike or float
+        y: ArrayLike or float or sequence of str
             Y coordinates or labels of the bars
         
         width: ArrayLike or float
@@ -735,7 +739,7 @@ class BaseAxes:
     def _common_bar(self, k: ArrayLike | float, v: ArrayLike | float, thickness: ArrayLike | float = 0.8, edge: ArrayLike | float = 0.0, group_offset: float = 0.0, align: Literal["center", "edge"] = "center", color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, facecolor: Optional[ColorLike] = None, fc: Optional[ColorLike] = None, edgecolor: Optional[ColorLike] = None, ec: Optional[ColorLike] = None, linewidth: Optional[float] = None, lw: Optional[float] = None, tick_label: Optional[str | list[str]] = None, label: Optional[str] = None, xerr: Optional[ArrayLike] = None, yerr: Optional[ArrayLike] = None, ecolor: Optional[ColorLike] = None, capsize: Optional[float] = None, hatch: Optional[str] = None, hatch_color: Optional[ColorLike] = None, hatch_linewidth: Optional[float] = None, hatch_distance: Optional[float] = None) -> Graph:
         ...
 
-    def bar_label(self, container: Graph, labels: Sequence[str|float|int] | None = None, *, alpha: Optional[float] = None, color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, fontsize: Optional[FontSize | int] = None, padding: float | None = None, fmt: str = "%g", rotation: float | Literal["vertical", "horizontal"] = 0) -> None:
+    def bar_label(self, container: Graph, labels: Sequence[str|float|int] | None = None, *, alpha: Optional[float] = None, color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, fontsize: Optional[FontSize] = None, padding: float | None = None, fmt: str = "%g", rotation: float | Literal["vertical", "horizontal"] = 0) -> None:
         """
         Attach labels to bars in a bar container.
 
@@ -1161,7 +1165,7 @@ class BaseAxes:
         """
         ...
 
-    def acorr(self, x: Sequence[float|int], *, normed:bool=True, usevlines:bool=True, maxlags:int|None=None, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph, Graph|None]:
+    def acorr(self, x: Sequence[float|int]|ArrayLike, *, normed:bool=True, usevlines:bool=True, maxlags:int|None=None, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph, Graph|None]:
         """
         Draw an autocorrelation plot to the selected axis.
 
@@ -1202,7 +1206,7 @@ class BaseAxes:
         """
         ...        
 
-    def csd(self, x: Sequence[float|int], y: Sequence[float|int], *, NFFT:int=256, Fs:float=2.0, Fc:float=0.0, detrend:Optional[Callable]=None, window:Optional[Union[Callable, np.ndarray]]=None, noverlap:int=0, pad_to:Optional[int]=None, sides:Literal["onesided", "twosided", "default"]="default", scale_by_freq:bool=True, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph]:
+    def csd(self, x: Sequence[float|int]|ArrayLike, y: Sequence[float|int]|ArrayLike, *, NFFT:int=256, Fs:float=2.0, Fc:float=0.0, detrend:Optional[Callable]=None, window:Optional[Union[Callable, np.ndarray]]=None, noverlap:int=0, pad_to:Optional[int]=None, sides:Literal["onesided", "twosided", "default"]="default", scale_by_freq:bool=True, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph]:
         """
         Draw a cross-spectral density (CSD) plot to the selected axis.
 
@@ -1264,7 +1268,7 @@ class BaseAxes:
         """
         ...
         
-    def cohere(self, x:Sequence[float|int], y:Sequence[float|int], *, NFFT:int=256, Fs:float=2.0, Fc:float=0.0, detrend:Optional[Callable]=None, window: Optional[Union[Callable, np.ndarray]]=None, noverlap:int=0, pad_to:Optional[int]=None, sides:Literal["onesided", "twosided", "default"]="default", scale_by_freq:bool=True, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph]:
+    def cohere(self, x:Sequence[float|int]|ArrayLike, y:Sequence[float|int]|ArrayLike, *, NFFT:int=256, Fs:float=2.0, Fc:float=0.0, detrend:Optional[Callable]=None, window: Optional[Union[Callable, np.ndarray]]=None, noverlap:int=0, pad_to:Optional[int]=None, sides:Literal["onesided", "twosided", "default"]="default", scale_by_freq:bool=True, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph]:
         """
         Draw a coherence plot to the selected axis.
 
@@ -1326,7 +1330,7 @@ class BaseAxes:
         """
         ...        
     
-    def xcorr(self, x:Sequence[float|int], y:Sequence[float|int], *, normed:bool=True, usevlines:bool=True, maxlags:Optional[int]=None, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph, Graph|None]:
+    def xcorr(self, x:Sequence[float|int]|ArrayLike, y:Sequence[float|int]|ArrayLike, *, normed:bool=True, usevlines:bool=True, maxlags:Optional[int]=None, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph, Graph|None]:
         """
         Draw a cross-correlation plot to the selected axis.
 
@@ -1440,7 +1444,7 @@ class BaseAxes:
         """
         ...
 
-    def eventplot(self, positions: ArrayLike, *, orientation: Literal["horizontal", "vertical"]="horizontal", lineoffsets:float|ArrayLike=1, linelengths:float|ArrayLike=1, linewidths:None|float|ArrayLike=None, colors:None|ColorLike|list[ColorLike]=None, alpha:None|float|Sequence[float]=None, linestyles:LineStyle|Sequence[LineStyle]="solid", color:Optional[ColorLike]=..., c:Optional[ColorLike]=..., linestyle:Optional[LineStyle]=..., ls:Optional[LineStyle]=..., linewidth:Optional[float]=..., lw:Optional[float]=..., label:Optional[str]=...) -> list[Graph]:
+    def eventplot(self, positions: ArrayLike, *, orientation: Literal["horizontal", "vertical"]="horizontal", lineoffsets:float|ArrayLike=1, linelengths:float|ArrayLike=1, linewidths:None|float|ArrayLike=None, colors:None|ColorLike|Sequence[ColorLike]=None, alpha:None|float|Sequence[float]=None, linestyles:LineStyle|Sequence[LineStyle]="solid", color:Optional[ColorLike]=..., c:Optional[ColorLike]=..., linestyle:Optional[LineStyle]=..., ls:Optional[LineStyle]=..., linewidth:Optional[float]=..., lw:Optional[float]=..., label:Optional[str]=...) -> list[Graph]:
         """
         Draw an event plot to the selected axis.
 
@@ -1544,7 +1548,7 @@ class BaseAxes:
         """
         ...
 
-    def boxplot(self, x: ArrayLike | Sequence[Sequence[float|int]], *, sym: str|None=None, orientation:Literal["vertical", "horizontal"]="vertical", whis:float=1.5, positions: ArrayLike | None=None, widths: float | ArrayLike=0.5, usermedians: ArrayLike | None=None, showmeans:bool=False, showcaps:bool=True, showbox:bool=True, showfliers:bool=True, boxprops:dict[str, Any]|None=None, tick_labels:dict[str, Any]|None=None, flierprops:dict[str, Any]|None=None, medianprops:dict[str, Any]|None=None, meanprops:dict[str, Any]|None=None, whiskerprops:dict[str, Any]|None=None, manage_ticks:bool=True, capwidths:float | ArrayLike | None=None, autorange:bool=True) -> list[Graph]:
+    def boxplot(self, x: ArrayLike|Sequence[ArrayLike] | Sequence[Sequence[float|int]], *, sym: str|None=None, orientation:Literal["vertical", "horizontal"]="vertical", whis:float=1.5, positions: ArrayLike | None=None, widths: float | ArrayLike=0.5, usermedians: ArrayLike | None=None, showmeans:bool=False, showcaps:bool=True, showbox:bool=True, showfliers:bool=True, boxprops:dict[str, Any]|None=None, tick_labels:dict[str, Any]|Sequence[str]|None=None, flierprops:dict[str, Any]|None=None, medianprops:dict[str, Any]|None=None, meanprops:dict[str, Any]|None=None, whiskerprops:dict[str, Any]|None=None, manage_ticks:bool=True, capwidths:float | ArrayLike | None=None, autorange:bool=True) -> list[Graph]:
         """
         Draw a box-and-whisker plot to the selected axis.
 
@@ -1586,7 +1590,7 @@ class BaseAxes:
         boxprops: dict, optional
             A dictionary of properties for the boxes. Can include 'facecolor', 'edgecolor', 'linewidth', etc.
 
-        tick_labels: dict, optional
+        tick_labels: dict or sequence of str, optional
             A dictionary of properties for the tick labels. Can include 'fontsize', 'rotation', etc.
 
         flierprops: dict, optional
@@ -1657,7 +1661,7 @@ class BaseAxes:
         """
         ...
 
-    def violinplot(self, dataset: ArrayLike | Sequence[Sequence[float|int]], positions: ArrayLike | None =None, *, orientation:Literal["vertical", "horizontal"]="vertical", widths:float | ArrayLike=0.5, showmeans:bool=False, showextrema:bool=True, showmedians:bool=False, quantiles: Sequence[Sequence[int|float]|None]|None=None, points:int=100, bw_method:Literal["scott", "silverman"]="scott", side:Literal["low", "high", "both"]="both", facecolor:ColorLike|Sequence[ColorLike]|None=None, linecolor:ColorLike|Sequence[ColorLike]|None=None) -> Sequence[Graph]:
+    def violinplot(self, dataset: ArrayLike|Sequence[ArrayLike]| Sequence[Sequence[float|int]], positions: ArrayLike | None =None, *, orientation:Literal["vertical", "horizontal"]="vertical", widths:float | ArrayLike=0.5, showmeans:bool=False, showextrema:bool=True, showmedians:bool=False, quantiles: Sequence[Sequence[int|float]|None]|None=None, points:int=100, bw_method:Literal["scott", "silverman"]="scott", side:Literal["low", "high", "both"]="both", facecolor:ColorLike|Sequence[ColorLike]|None=None, linecolor:ColorLike|Sequence[ColorLike]|None=None) -> Sequence[Graph]:
         """
         Draw a violin plot to the selected axis.
 
@@ -1704,7 +1708,7 @@ class BaseAxes:
         """
         ...
 
-    def axvline(self, x:float, ymin:float=0, ymax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ...) -> Graph:
+    def axvline(self, x:float, ymin:float=0, ymax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., c:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., ls:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ...) -> Graph:
         """
         Draw a vertical line to the selected axis at given x coordinate.
         
@@ -1731,8 +1735,9 @@ class BaseAxes:
         label: str, optional
             Legend entry
         """
+        ...
 
-    def axhline(self, y:float, xmin:float=0, xmax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ...) -> Graph:
+    def axhline(self, y:float, xmin:float=0, xmax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., c:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., ls:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ...) -> Graph:
         """
         Draw a horizontal line to the selected axis at given y coordinate.
         
@@ -1759,8 +1764,9 @@ class BaseAxes:
         label: str, optional
             Legend entry
         """
+        ...
 
-    def axvspan(self, xmin:float, xmax:float, ymin:float=0, ymax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., label:Optional[str] = ..., hatch:Optional[str] = ..., hatch_color:Optional[ColorLike] = ..., hatch_linewidth:Optional[float] = ..., hatch_distance:Optional[float] = ...) -> Graph:
+    def axvspan(self, xmin:float, xmax:float, ymin:float=0, ymax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., c:Optional[ColorLike] = ..., label:Optional[str] = ..., hatch:Optional[str] = ..., hatch_color:Optional[ColorLike] = ..., hatch_linewidth:Optional[float] = ..., hatch_distance:Optional[float] = ...) -> Graph:
         """
         Draw a background vertical span to the selected axis between given x coordinates.
 
@@ -1793,8 +1799,9 @@ class BaseAxes:
         hatch_distance: float, optional
             The distance between hatch lines in points. If not provided, the default distance is used.
         """
+        ...
 
-    def axhspan(self, ymin:float, ymax:float, xmin:float=0, xmax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., label:Optional[str] = ..., hatch:Optional[str] = ..., hatch_color:Optional[ColorLike] = ..., hatch_linewidth:Optional[float] = ..., hatch_distance:Optional[float] = ...) -> Graph:
+    def axhspan(self, ymin:float, ymax:float, xmin:float=0, xmax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., c:Optional[ColorLike] = ..., label:Optional[str] = ..., hatch:Optional[str] = ..., hatch_color:Optional[ColorLike] = ..., hatch_linewidth:Optional[float] = ..., hatch_distance:Optional[float] = ...) -> Graph:
         """
         Draw a background horizontal span to the selected axis between given y coordinates.
 
@@ -1828,6 +1835,7 @@ class BaseAxes:
             The distance between hatch lines in points. If not provided, the default distance is used.
         
         """
+        ...
 
     def magnify(self, x_p: float, y_p: float, x_m: float, y_m: float, zoom: float, size: float, **kwargs) -> None:
         """
@@ -1855,7 +1863,7 @@ class BaseAxes:
         """
         ...
     
-    def set_ylabel(self, label: str, fontsize: Optional[float] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Literal["top", "center", "bottom"] = ..., rotate: Literal["vertical", "horizontal"] = ...) -> None: 
+    def set_ylabel(self, label: str, fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Literal["top", "center", "bottom"] = ..., rotate: Literal["vertical", "horizontal"] = ...) -> None: 
         """
         Set y-axis label.
 
@@ -1888,7 +1896,7 @@ class BaseAxes:
         Set y-axis scale (to log).
         """
         ...
-    def set_yticks(self, *ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: Optional[Literal["xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large"] | int] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
+    def set_yticks(self, *ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
         """
         Set y-axis ticks and their labels.
 
@@ -1916,7 +1924,7 @@ class BaseAxes:
             Vertical alignment of tick labels, default "center"
         """
         ...
-    def set_yticklabels(self, *labels: Sequence[str], fontsize: Optional[Literal["xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large"] | int] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
+    def set_yticklabels(self, *labels: Sequence[str], fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
         """
         Set y-axis tick labels.
 
@@ -1942,7 +1950,7 @@ class BaseAxes:
         """
         ...
 
-    def set_xlabel(self, label: str, fontsize: Optional[float|FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ...) -> None: 
+    def set_xlabel(self, label: str, fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ...) -> None: 
         """
         Set x-axis label.
 
@@ -1961,7 +1969,7 @@ class BaseAxes:
             Label location, default "center"
         """
         ...
-    def set_title(self, title: str, fontsize: Optional[float|FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ...) -> None: 
+    def set_title(self, title: str, fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ...) -> None: 
         """
         Set plot title.
 
@@ -2021,7 +2029,7 @@ class BaseAxes:
         Set x-axis scale (to log).
         """
         ...
-    def set_xticks(self, *ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: Optional[float] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
+    def set_xticks(self, *ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
         """
         Set x-axis ticks and their labels.
 
@@ -2033,7 +2041,7 @@ class BaseAxes:
         labels: sequence of str, optional
             Labels for the ticks. If not provided, the tick positions will be used as labels.
 
-        fontsize: float, optional
+        fontsize: FontSize, optional
             Font size of the tick labels.
 
         color or c: all matplotlib color formats (without X11/xkcd), optional
@@ -2049,7 +2057,7 @@ class BaseAxes:
             Vertical alignment of the tick labels.
         """
         ...
-    def set_xticklabels(self, *labels: Sequence[str], fontsize: Optional[float] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
+    def set_xticklabels(self, *labels: Sequence[str], fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
         """
         Set x-axis tick labels.
 
@@ -2058,7 +2066,7 @@ class BaseAxes:
         labels: sequence of str
             Labels for the ticks.
 
-        fontsize: float, optional
+        fontsize: FontSize, optional
             Font size of the tick labels.
 
         color or c: all matplotlib color formats (without X11/xkcd), optional
@@ -2076,7 +2084,7 @@ class BaseAxes:
         ...
 
 
-    def tick_params(self, axis: Literal["x", "y", "both"] = "both", color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., labelcolor: Optional[ColorLike] = ..., labelsize: Optional[Literal["xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large"] | int] = ..., direction: Optional[Literal["in", "out", "inout"]] = "in", top: Optional[bool] = True, bottom: Optional[bool] = True, left: Optional[bool] = True, right: Optional[bool] = True, labelbottom: Optional[bool] = True, labeltop: Optional[bool] = True) -> None:
+    def tick_params(self, axis: Literal["x", "y", "both"] = "both", colors: Optional[ColorLike] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., labelcolor: Optional[ColorLike] = ..., labelsize: Optional[Literal["xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large"] | int] = ..., direction: Optional[Literal["in", "out", "inout"]] = "in", top: Optional[bool] = True, bottom: Optional[bool] = True, left: Optional[bool] = True, right: Optional[bool] = True, labelbottom: Optional[bool] = True, labeltop: Optional[bool] = True) -> None:
         """
         Set tick parameters.
 
@@ -2085,8 +2093,11 @@ class BaseAxes:
         axis: {"x", "y", "both"}, optional
             Axis to apply the parameters to, default "both"
 
-        color or c: all matplotlib color formats (without X11/xkcd), optional
+        colors: all matplotlib color formats (without X11/xkcd), optional
             Color of ticks and tick labels: RGB/RGBA (tuple), HEX (str), grayscale (float), single-char (str), name (str), default cycle ("CX", X int), none for invisible
+
+        color or c: all matplotlib color formats (without X11/xkcd), optional
+            Color of ticks: RGB/RGBA (tuple), HEX (str), grayscale (float), single-char (str), name (str), default cycle ("CX", X int), none for invisible
 
         labelcolor: all matplotlib color formats (without X11/xkcd), optional
             Color of tick labels: RGB/RGBA (tuple), HEX (str), grayscale (float), single-char (str), name (str), default cycle ("CX", X int), none for invisible
@@ -2306,6 +2317,52 @@ class Axes(BaseAxes):
         Draw image to the selected axis from array. Uses matplotlib imshow() to export to PDF, then inputs the image to the axis. Return may be used to initialize Colorbar().
         """
         ...
+
+    def hist2d(self, x: ArrayLike, y: ArrayLike, bins: ArrayLike|int|Tuple[ArrayLike, ArrayLike]=10, range: Optional[Sequence[Sequence[float]]]=None, density: bool=False, weights: Optional[ArrayLike]=None, cmap: Optional[str]=None, alpha: float=1.0, cmin: Optional[float]=None, cmax: Optional[float]=None, vmin: Optional[float]=None, vmax: Optional[float]=None) -> Tuple[ArrayLike, ArrayLike, ArrayLike, Any]:
+        """
+        Draw a 2D histogram to the selected axis.
+
+        Parameters
+        ----------
+        x: ArrayLike
+            x coordinates of the data points
+
+        y: ArrayLike
+            y coordinates of the data points
+
+        bins: int or sequence of int, optional
+            Number of bins or bin edges for the histogram. If an integer is provided, it defines the    number of equal-width bins in the given range (10 by default). If a sequence is provided, it   defines the bin edges.
+
+        range: sequence of sequence of float, optional
+            The lower and upper range for the bins. If not provided, the range is automatically     determined from the data.
+
+        density: bool, optional
+            If True, the histogram is normalized to form a probability density. Default is False.
+
+        weights: ArrayLike, optional
+            Weights for each data point. If provided, the histogram will be computed using these weights.
+
+        cmap: str, optional
+            Colormap for the histogram. If not provided, the default colormap is used.
+
+        alpha: float, optional
+            Opacity of the histogram. Default is 1.0.
+
+        cmin: float, optional
+            Minimum value for color scaling. If not provided, it is determined from the data.
+
+        cmax: float, optional
+            Maximum value for color scaling. If not provided, it is determined from the data.
+
+        vmin: float, optional
+            Minimum value for normalization. If not provided, it is determined from the data.
+
+        vmax: float, optional
+            Maximum value for normalization. If not provided, it is determined from the data.
+        """
+        ...
+
+
     def twinx(self) -> "Secondary": 
         """
         Initialize secondary y-axis.
@@ -2339,7 +2396,7 @@ class Axes(BaseAxes):
         ...
     
     def _export_imshow(self, *args: Any, **kwargs: Any) -> str: ...
-    def _axis_options_string(self) -> str: ...
+    def _axis_options_string(self) -> Tuple[dict[int,str], str, str]: ...
     def _parse_entry(self, k: str, v: Any) -> str: ...
     def _margins(self) -> tuple[float, float, float, float]: ...
     def _simulate_margins(self) -> tuple[float, float, float, float, float, float]: ...
@@ -2360,7 +2417,7 @@ class Axes(BaseAxes):
     
 class Secondary(BaseAxes):
     def __init__(self, primary: Axes) -> None: ...
-    def _axis_options_string(self) -> str: ...
+    def _axis_options_string(self) -> dict[int,str]: ...
     def _padding(self) -> float: ...
     def _get_defcol(self, index: int) -> int: ...
     def _get_index(self) -> int: ...

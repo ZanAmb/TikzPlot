@@ -1282,8 +1282,8 @@ class Axes3:
                     axis_opt_str += entry + ",\n"
                     if k in ["xmin", "xmax", "ymin", "ymax", "zmin", "zmax", "xmode", "ymode", "zmode", "log basis x", "log basis y", "log basis z", "width", "height", "at"]:
                         auxiliary_opt_str += entry + ",\n"
-        axis_opt_str = axis_opt_str.removesuffix(",,\n")
-        auxiliary_opt_str = auxiliary_opt_str.removesuffix(",,\n")
+        axis_opt_str = axis_opt_str.removesuffix(",,\n").strip("\n")
+        auxiliary_opt_str = auxiliary_opt_str.removesuffix(",,\n").strip("\n")
         adds = {}
         for c in self._elements.keys():
             adds[c] = ""

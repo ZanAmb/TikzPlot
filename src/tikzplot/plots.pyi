@@ -1,8 +1,10 @@
 # plots.pyi
 
-from typing import Any, Optional, Tuple, Union, Sequence, Literal, overload, Protocol, Callable
+from typing import Any, Optional, Tuple, Union, Sequence, Literal, overload, Protocol, Callable, TypedDict, TypeVar, Iterator
 import numpy as np
+from numpy.typing import NDArray
 
+from sympy import Array
 from tikzplot.styles import Styles
 
 from .config import TikzConfig
@@ -46,14 +48,114 @@ def subplot(
     """
     ...
 
+_AxT = TypeVar("_AxT", covariant=True)
+
+class AxisArray1D(Protocol[_AxT]):
+    @overload
+    def __getitem__(self, key: int) -> _AxT: ...
+    @overload
+    def __getitem__(self, key: slice) -> AxisArray1D[_AxT]: ...
+    def __iter__(self) -> Iterator[_AxT]: ...
+    def __len__(self) -> int: ...
+
+class AxisArray2D(Protocol[_AxT]):
+    @overload
+    def __getitem__(self, key: tuple[int, int]) -> _AxT: ...
+    @overload
+    def __getitem__(self, key: int | slice | tuple[slice, slice] | tuple[int, slice] | tuple[slice, int]) -> AxisArray1D[_AxT]: ...
+    def __iter__(self) -> Iterator[AxisArray1D[_AxT]]: ...
+    def __len__(self) -> int: ...
+
+class _SubplotKw3D(TypedDict):
+    projection: Literal["3d"]
+
+@overload
 def subplots(
-    nrows: int = 1,
-    ncols: int = 1,
-    sharex: Optional[ShareOptions] = None,
-    sharey: Optional[ShareOptions] = None,
-    subplot_kw: Optional[dict] = None,
-    figsize: Optional[tuple[float, float]] = None,
-) -> tuple[Figure, Any]:
+    nrows: Literal[1] = 1,
+    ncols: Literal[1] = 1,
+    *,
+    sharex: Optional[Any] = ...,
+    sharey: Optional[Any] = ...,
+    subplot_kw: _SubplotKw3D,
+    figsize: Optional[tuple[float, float]] = ...,
+) -> tuple[Figure, Axes3]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+
+@overload
+def subplots(   # type: ignore[overload-overlap, reportOverlappingOverload]
+    nrows: Literal[1],
+    ncols: int,
+    *,
+    sharex: Optional[Any] = ...,
+    sharey: Optional[Any] = ...,
+    subplot_kw: _SubplotKw3D,
+    figsize: Optional[tuple[float, float]] = ...,
+) -> tuple[Figure, AxisArray1D[Axes3]]: ...
+
+@overload
+def subplots(
+    nrows: int,
+    ncols: Literal[1],
+    *,
+    sharex: Optional[Any] = ...,
+    sharey: Optional[Any] = ...,
+    subplot_kw: _SubplotKw3D,
+    figsize: Optional[tuple[float, float]] = ...,
+) -> tuple[Figure, AxisArray1D[Axes3]]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+
+@overload
+def subplots(
+    nrows: int,
+    ncols: int,
+    *,
+    sharex: Optional[Any] = ...,
+    sharey: Optional[Any] = ...,
+    subplot_kw: _SubplotKw3D,
+    figsize: Optional[tuple[float, float]] = ...,
+) -> tuple[Figure, AxisArray2D[Axes3]]: ... # Catch-all fallback
+
+@overload
+def subplots(
+    nrows: Literal[1] = 1,
+    ncols: Literal[1] = 1,
+    *,
+    sharex: Optional[Any] = ...,
+    sharey: Optional[Any] = ...,
+    subplot_kw: Optional[dict[str, Any]] = ...,
+    figsize: Optional[tuple[float, float]] = ...,
+) -> tuple[Figure, Axes]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+
+@overload
+def subplots(   # type: ignore[overload-overlap, reportOverlappingOverload]
+    nrows: Literal[1],
+    ncols: int,
+    *,
+    sharex: Optional[Any] = ...,
+    sharey: Optional[Any] = ...,
+    subplot_kw: Optional[dict[str, Any]] = ...,
+    figsize: Optional[tuple[float, float]] = ...,
+) -> tuple[Figure, AxisArray1D[Axes]]: ... 
+
+@overload
+def subplots(
+    nrows: int,
+    ncols: Literal[1],
+    *,
+    sharex: Optional[Any] = ...,
+    sharey: Optional[Any] = ...,
+    subplot_kw: Optional[dict[str, Any]] = ...,
+    figsize: Optional[tuple[float, float]] = ...,
+) -> tuple[Figure, AxisArray1D[Axes]]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+
+@overload
+def subplots(
+    nrows: int,
+    ncols: int,
+    *,
+    sharex: Optional[Any] = ...,
+    sharey: Optional[Any] = ...,
+    subplot_kw: Optional[dict[str, Any]] = ...,
+    figsize: Optional[tuple[float, float]] = ...,
+) -> tuple[Figure, AxisArray2D[Axes]]:  # type: ignore[overload-overlap]
     """
     Create a figure and a set of subplots.
 
@@ -293,7 +395,7 @@ def set_minorticks_num(num: int) -> None:
     num: int
         Number of minor ticks between major ticks.
     """
-def legend(*args: Any, loc: Optional[Union[int,str,Tuple[float,float]]] = ..., facecolor: Optional[ColorLike] = ..., edgecolor: Optional[ColorLike] = ..., labelcolor: Optional[ColorLike] = ..., frameon: Optional[bool] = ..., anchor: Optional[Literal["north", "south", "east", "west", "center", "north west", "north east", "south west", "south east"]] = ..., fontsize: Optional[Literal["xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large"] | int] = ..., ncols: Optional[int] = 1, reverse: Optional[bool] = False) -> None:
+def legend(*args: Any, loc: Optional[Union[int,str,Tuple[float,float]]] = ..., facecolor: Optional[ColorLike] = ..., edgecolor: Optional[ColorLike] = ..., labelcolor: Optional[ColorLike] = ..., frameon: Optional[bool] = ..., anchor: Optional[Literal["north", "south", "east", "west", "center", "north west", "north east", "south west", "south east"]] = ..., fontsize: Optional[FontSize] = ..., ncols: Optional[int] = 1, reverse: Optional[bool] = False) -> None:
     """
     Show legend for the selected axis. Despite arguments requires at least one plotted element on the axis (not necesarily with label) to show up (LaTeX does not allow legend on empty axis).
 
@@ -878,11 +980,11 @@ def hist(
     orientation: Literal["horizontal","vertical"] = "vertical",
     rwidth: float | None = None,
     range: Tuple[float,float] | None = None,
-    color: ColorLike = ...,
-    facecolor: ColorLike = ...,
-    fc: ColorLike = ...,
-    edgecolor: ColorLike = ...,
-    ec: ColorLike = ...,
+    color: ColorLike|Sequence[ColorLike] = ...,
+    facecolor: ColorLike|Sequence[ColorLike] = ...,
+    fc: ColorLike|Sequence[ColorLike] = ...,
+    edgecolor: ColorLike|Sequence[ColorLike] = ...,
+    ec: ColorLike|Sequence[ColorLike] = ...,
     align: Literal["left", "mid", "right"] = ...,
     stacked: bool = False,
     fill: bool = True,
@@ -890,6 +992,7 @@ def hist(
     hatch_color: ColorLike | None = None,
     hatch_linewidth: float | None = None,
     hatch_distance: float | None = None,
+    label: str|Sequence[str] | None = None,
     #kwargs: Any,
 ) -> Sequence[Graph]:
     """
@@ -933,27 +1036,30 @@ def hist(
     fill: bool, optional
         If True (default), the bars are filled. If False, only the edges of the bars are drawn.
     
-    hatch: str, optional
+    hatch: str or sequence of str, optional
         The hatch pattern to use for filling the bars. Can be a string of characters that define the hatch pattern (e.g., '/', '\\', '|', '-', '+', 'x', '.', '*'). If not provided, no hatching is applied.
     
-    hatch_color: ColorLike, optional
+    hatch_color: ColorLike or sequence of ColorLike, optional
         The color of the hatch pattern. If not provided, the default color cycle is used.
     
-    hatch_linewidth: float, optional
+    hatch_linewidth: float or sequence of float, optional
         The line width of the hatch pattern in points. If not provided, the default line width is used.
     
-    hatch_distance: float, optional
+    hatch_distance: float or sequence of float, optional
         The distance between hatch lines in points. If not provided, the default distance is used.
+
+    label: str or sequence of str, optional
+        The label(s) for the dataset(s). If not provided, no labels are assigned.
     """
     ...
 
-def bar(x: ArrayLike | float, height: ArrayLike | float, width: ArrayLike | float = 0.8, bottom: ArrayLike | float = 0.0, *, align: Literal["center", "edge"] = "center", color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, facecolor: Optional[ColorLike] = None, fc: Optional[ColorLike] = None, edgecolor: Optional[ColorLike] = None, ec: Optional[ColorLike] = None, linewidth: Optional[float] = None, lw: Optional[float] = None, tick_label: Optional[str] = None, label: Optional[str] = None, xerr: Optional[ArrayLike] = None, yerr: Optional[ArrayLike] = None, ecolor: Optional[ColorLike] = None, capsize: Optional[float] = None, hatch: Optional[str] = None, hatch_color: Optional[ColorLike] = None, hatch_linewidth: Optional[float] = None, hatch_distance: Optional[float] = None) -> Graph:
+def bar(x: ArrayLike | float | Sequence[str], height: ArrayLike | float, width: ArrayLike | float = 0.8, bottom: ArrayLike | float = 0.0, *, align: Literal["center", "edge"] = "center", color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, facecolor: Optional[ColorLike] = None, fc: Optional[ColorLike] = None, edgecolor: Optional[ColorLike] = None, ec: Optional[ColorLike] = None, linewidth: Optional[float] = None, lw: Optional[float] = None, tick_label: Optional[str] = None, label: Optional[str] = None, xerr: Optional[ArrayLike] = None, yerr: Optional[ArrayLike] = None, ecolor: Optional[ColorLike] = None, capsize: Optional[float] = None, hatch: Optional[str] = None, hatch_color: Optional[ColorLike] = None, hatch_linewidth: Optional[float] = None, hatch_distance: Optional[float] = None) -> Graph:
     """
     Draw a bar plot to the selected axis.
 
     Parameters
     ----------
-    x: ArrayLike or float
+    x: ArrayLike or float or sequence of str
         x coordinates of the bars
     
     height: ArrayLike or float
@@ -1003,13 +1109,13 @@ def bar(x: ArrayLike | float, height: ArrayLike | float, width: ArrayLike | floa
     """
     ...
 
-def barh(y: ArrayLike | float, width: ArrayLike | float, height: ArrayLike | float = 0.8, left: ArrayLike | float = 0.0, *, align: Literal["center", "edge"] = "center", color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, facecolor: Optional[ColorLike] = None, fc: Optional[ColorLike] = None, edgecolor: Optional[ColorLike] = None, ec: Optional[ColorLike] = None, linewidth: Optional[float] = None, lw: Optional[float] = None, tick_label: Optional[str] = None, label: Optional[str] = None, xerr: Optional[ArrayLike] = None, yerr: Optional[ArrayLike] = None, ecolor: Optional[ColorLike] = None, capsize: Optional[float] = None, hatch: Optional[str] = None, hatch_color: Optional[ColorLike] = None, hatch_linewidth: Optional[float] = None, hatch_distance: Optional[float] = None) -> Graph:
+def barh(y: ArrayLike | float | Sequence[str], width: ArrayLike | float, height: ArrayLike | float = 0.8, left: ArrayLike | float = 0.0, *, align: Literal["center", "edge"] = "center", color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, facecolor: Optional[ColorLike] = None, fc: Optional[ColorLike] = None, edgecolor: Optional[ColorLike] = None, ec: Optional[ColorLike] = None, linewidth: Optional[float] = None, lw: Optional[float] = None, tick_label: Optional[str] = None, label: Optional[str] = None, xerr: Optional[ArrayLike] = None, yerr: Optional[ArrayLike] = None, ecolor: Optional[ColorLike] = None, capsize: Optional[float] = None, hatch: Optional[str] = None, hatch_color: Optional[ColorLike] = None, hatch_linewidth: Optional[float] = None, hatch_distance: Optional[float] = None) -> Graph:
     """
     Draw a horizontal bar plot to the selected axis.
 
     Parameters
     ----------
-    y: ArrayLike or float
+    y: ArrayLike or float or sequence of str
         y coordinates of the bars
     
     width: ArrayLike or float
@@ -1059,7 +1165,7 @@ def barh(y: ArrayLike | float, width: ArrayLike | float, height: ArrayLike | flo
     """
     ...
 
-def bar_label(container: Graph, labels: Sequence[str|float|int] | None = None, *, color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, fontsize: Optional[FontSize | int] = None, padding: float | None = None, fmt: str = "%g", rotation: float | Literal["vertical", "horizontal"] = 0) -> None:
+def bar_label(container: Graph, labels: Sequence[str|float|int] | None = None, *, color: Optional[ColorLike] = None, c: Optional[ColorLike] = None, fontsize: Optional[FontSize] = None, padding: float | None = None, fmt: str = "%g", rotation: float | Literal["vertical", "horizontal"] = 0) -> None:
         """
         Attach labels to bars in a bar container.
 
@@ -1274,6 +1380,50 @@ def semilogx(x: ArrayLike = ..., y: ArrayLike = ..., base: Optional[float] = 10,
 def imshow(*args: Any, cmap: Optional[str] = ..., **kwargs: Any) -> Tuple[Any, str, float, float]: 
     """
     Draw image to the selected axis from array. Uses matplotlib imshow() to export to PDF, then inputs the image to the axis. Return may be used to initialize Colorbar().
+    """
+    ...
+
+def hist2d(self, x: ArrayLike, y: ArrayLike, bins: ArrayLike|int|Tuple[ArrayLike, ArrayLike]=10, range: Optional[Sequence[Sequence[float]]]=None, density: bool=False, weights: Optional[ArrayLike]=None, cmap: Optional[str]=None, alpha: float=1.0, cmin: Optional[float]=None, cmax: Optional[float]=None, vmin: Optional[float]=None, vmax: Optional[float]=None) -> Tuple[ArrayLike, ArrayLike, ArrayLike, Any]:
+    """
+    Draw a 2D histogram to the selected axis.
+
+    Parameters
+    ----------
+    x: ArrayLike
+        x coordinates of the data points
+
+    y: ArrayLike
+        y coordinates of the data points
+
+    bins: int or sequence of int, optional
+        Number of bins or bin edges for the histogram. If an integer is provided, it defines the number of equal-width bins in the given range (10 by default). If a sequence is provided, it defines the bin edges.
+
+    range: sequence of sequence of float, optional
+        The lower and upper range for the bins. If not provided, the range is automatically determined from the data.
+
+    density: bool, optional
+        If True, the histogram is normalized to form a probability density. Default is False.
+
+    weights: ArrayLike, optional
+        Weights for each data point. If provided, the histogram will be computed using these weights.
+
+    cmap: str, optional
+        Colormap for the histogram. If not provided, the default colormap is used.
+
+    alpha: float, optional
+        Opacity of the histogram. Default is 1.0.
+
+    cmin: float, optional
+        Minimum value for color scaling. If not provided, it is determined from the data.
+
+    cmax: float, optional
+        Maximum value for color scaling. If not provided, it is determined from the data.
+
+    vmin: float, optional
+        Minimum value for normalization. If not provided, it is determined from the data.
+
+    vmax: float, optional
+        Maximum value for normalization. If not provided, it is determined from the data.
     """
     ...
 
@@ -1620,7 +1770,7 @@ def psd(self, x: ArrayLike, *, NFFT: int = 256, Fs: float = 2.0, Fc: float = 0.0
         Legend entry for the PSD plot.
     """
     ...
-def acorr(self, x: Sequence[float|int], *, normed:bool=True, usevlines:bool=True, maxlags:int|None=None, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph, Graph|None]:
+def acorr(self, x: Sequence[float|int]|ArrayLike, *, normed:bool=True, usevlines:bool=True, maxlags:int|None=None, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph, Graph|None]:
     """
     Draw an autocorrelation plot to the selected axis.
 
@@ -1660,7 +1810,7 @@ def acorr(self, x: Sequence[float|int], *, normed:bool=True, usevlines:bool=True
         Legend entry for the autocorrelation plot.
     """
     ...        
-def csd(self, x: Sequence[float|int], y: Sequence[float|int], *, NFFT:int=256, Fs:float=2.0, Fc:float=0.0, detrend:Optional[Callable]=None, window:Optional[Union[Callable, np.ndarray]]=None, noverlap:int=0, pad_to:Optional[int]=None, sides:Literal["onesided", "twosided", "default"]="default", scale_by_freq:bool=True, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph]:
+def csd(self, x: Sequence[float|int]|ArrayLike, y: Sequence[float|int]|ArrayLike, *, NFFT:int=256, Fs:float=2.0, Fc:float=0.0, detrend:Optional[Callable]=None, window:Optional[Union[Callable, np.ndarray]]=None, noverlap:int=0, pad_to:Optional[int]=None, sides:Literal["onesided", "twosided", "default"]="default", scale_by_freq:bool=True, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph]:
     """
     Draw a cross-spectral density (CSD) plot to the selected axis.
 
@@ -1722,7 +1872,7 @@ def csd(self, x: Sequence[float|int], y: Sequence[float|int], *, NFFT:int=256, F
     """
     ...
     
-def cohere(self, x:Sequence[float|int], y:Sequence[float|int], *, NFFT:int=256, Fs:float=2.0, Fc:float=0.0, detrend:Optional[Callable]=None, window: Optional[Union[Callable, np.ndarray]]=None, noverlap:int=0, pad_to:Optional[int]=None, sides:Literal["onesided", "twosided", "default"]="default", scale_by_freq:bool=True, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph]:
+def cohere(self, x:Sequence[float|int]|ArrayLike, y:Sequence[float|int]|ArrayLike, *, NFFT:int=256, Fs:float=2.0, Fc:float=0.0, detrend:Optional[Callable]=None, window: Optional[Union[Callable, np.ndarray]]=None, noverlap:int=0, pad_to:Optional[int]=None, sides:Literal["onesided", "twosided", "default"]="default", scale_by_freq:bool=True, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph]:
     """
     Draw a coherence plot to the selected axis.
 
@@ -1784,7 +1934,7 @@ def cohere(self, x:Sequence[float|int], y:Sequence[float|int], *, NFFT:int=256, 
     """
     ...        
 
-def xcorr(self, x:Sequence[float|int], y:Sequence[float|int], *, normed:bool=True, usevlines:bool=True, maxlags:Optional[int]=None, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph, Graph|None]:
+def xcorr(self, x:Sequence[float|int]|ArrayLike, y:Sequence[float|int]|ArrayLike, *, normed:bool=True, usevlines:bool=True, maxlags:Optional[int]=None, alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ..., marker: Optional[MarkerStyle] = ..., markersize: Optional[float] = ..., ms: Optional[float] = ...,  label:Optional[str]=...) -> tuple[np.ndarray, np.ndarray, Graph, Graph|None]:
     """
     Draw a cross-correlation plot to the selected axis.
 
@@ -1897,7 +2047,7 @@ def pie_label(container: Pie, labels: Sequence[str], *, distance: float = 0.6, r
     """
     ...
 
-def eventplot(self, positions: ArrayLike, *, orientation: Literal["horizontal", "vertical"]="horizontal", lineoffsets:float|ArrayLike=1, linelengths:float|ArrayLike=1, linewidths:None|float|ArrayLike=None, colors:None|ColorLike|list[ColorLike]=None, alpha:None|float|Sequence[float]=None, linestyles:LineStyle|Sequence[LineStyle]="solid", color:Optional[ColorLike]=..., c:Optional[ColorLike]=..., linestyle:Optional[LineStyle]=..., ls:Optional[LineStyle]=..., linewidth:Optional[float]=..., lw:Optional[float]=..., label:Optional[str]=...) -> list[Graph]:
+def eventplot(self, positions: ArrayLike, *, orientation: Literal["horizontal", "vertical"]="horizontal", lineoffsets:float|ArrayLike=1, linelengths:float|ArrayLike=1, linewidths:None|float|ArrayLike=None, colors:None|ColorLike|Sequence[ColorLike]=None, alpha:None|float|Sequence[float]=None, linestyles:LineStyle|Sequence[LineStyle]="solid", color:Optional[ColorLike]=..., c:Optional[ColorLike]=..., linestyle:Optional[LineStyle]=..., ls:Optional[LineStyle]=..., linewidth:Optional[float]=..., lw:Optional[float]=..., label:Optional[str]=...) -> list[Graph]:
     """
     Draw an event plot to the selected axis.
 
@@ -2000,7 +2150,7 @@ def bxp(bxpstats: list[dict[str, Any]], positions: list[float|int]|None=None, *,
         A dictionary of direct settings for TeX rendering.
     """
     ...
-def boxplot(x: ArrayLike | Sequence[Sequence[float|int]], *, sym: str|None=None, orientation:Literal["vertical", "horizontal"]="vertical", whis:float=1.5, positions: ArrayLike | None=None, widths: float | ArrayLike=0.5, usermedians: ArrayLike | None=None, showmeans:bool=False, showcaps:bool=True, showbox:bool=True, showfliers:bool=True, boxprops:dict[str, Any]|None=None, tick_labels:dict[str, Any]|None=None, flierprops:dict[str, Any]|None=None, medianprops:dict[str, Any]|None=None, meanprops:dict[str, Any]|None=None, whiskerprops:dict[str, Any]|None=None, manage_ticks:bool=True, capwidths:float | ArrayLike | None=None, autorange:bool=True) -> list[Graph]:
+def boxplot(x: ArrayLike |Sequence[ArrayLike] | Sequence[Sequence[float|int]], *, sym: str|None=None, orientation:Literal["vertical", "horizontal"]="vertical", whis:float=1.5, positions: ArrayLike | None=None, widths: float | ArrayLike=0.5, usermedians: ArrayLike | None=None, showmeans:bool=False, showcaps:bool=True, showbox:bool=True, showfliers:bool=True, boxprops:dict[str, Any]|None=None, tick_labels:dict[str, Any]|Sequence[str]|None=None, flierprops:dict[str, Any]|None=None, medianprops:dict[str, Any]|None=None, meanprops:dict[str, Any]|None=None, whiskerprops:dict[str, Any]|None=None, manage_ticks:bool=True, capwidths:float | ArrayLike | None=None, autorange:bool=True) -> list[Graph]:
     """
     Draw a box-and-whisker plot to the selected axis.
 
@@ -2042,7 +2192,7 @@ def boxplot(x: ArrayLike | Sequence[Sequence[float|int]], *, sym: str|None=None,
     boxprops: dict, optional
         A dictionary of properties for the boxes. Can include 'facecolor', 'edgecolor', 'linewidth', etc.
 
-    tick_labels: dict, optional
+    tick_labels: dict or sequence of str, optional
         A dictionary of properties for the tick labels. Can include 'fontsize', 'rotation', etc.
 
     flierprops: dict, optional
@@ -2111,7 +2261,7 @@ def violin(vpstats: list[dict[str, Any]], positions:ArrayLike|None=None, *, orie
         The edge color of the violins. If a single color is provided, it is used for all violins. If a sequence is provided, colors are cycled through the violins.
     """
     ...
-def violinplot(dataset: ArrayLike | Sequence[Sequence[float|int]], positions: ArrayLike | None =None, *, orientation:Literal["vertical", "horizontal"]="vertical", widths:float | ArrayLike=0.5, showmeans:bool=False, showextrema:bool=True, showmedians:bool=False, quantiles: Sequence[Sequence[int|float]|None]|None=None, points:int=100, bw_method:Literal["scott", "silverman"]="scott", side:Literal["low", "high", "both"]="both", facecolor:ColorLike|Sequence[ColorLike]|None=None, linecolor:ColorLike|Sequence[ColorLike]|None=None) -> Sequence[Graph]:
+def violinplot(dataset: ArrayLike|Sequence[ArrayLike]| Sequence[Sequence[float|int]], positions: ArrayLike | None =None, *, orientation:Literal["vertical", "horizontal"]="vertical", widths:float | ArrayLike=0.5, showmeans:bool=False, showextrema:bool=True, showmedians:bool=False, quantiles: Sequence[Sequence[int|float]|None]|None=None, points:int=100, bw_method:Literal["scott", "silverman"]="scott", side:Literal["low", "high", "both"]="both", facecolor:ColorLike|Sequence[ColorLike]|None=None, linecolor:ColorLike|Sequence[ColorLike]|None=None) -> Sequence[Graph]:
     """
     Draw a violin plot to the selected axis.
     
@@ -2158,7 +2308,7 @@ def violinplot(dataset: ArrayLike | Sequence[Sequence[float|int]], positions: Ar
     """
     ...
 
-def axvline(x:float, ymin:float=0, ymax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ...) -> None:
+def axvline(x:float, ymin:float=0, ymax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., c:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., ls:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ...) -> None:
     """
     Draw a vertical line to the selected axis at given x coordinate.
 
@@ -2189,7 +2339,7 @@ def axvline(x:float, ymin:float=0, ymax:float=1, alpha:Optional[float] = ..., co
     """
     ...
 
-def axhline(y:float, xmin:float=0, xmax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ...) -> None:
+def axhline(y:float, xmin:float=0, xmax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., c:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., ls:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ...) -> None:
     """
     Draw a horizontal line to the selected axis at given y coordinate.
 
@@ -2218,7 +2368,7 @@ def axhline(y:float, xmin:float=0, xmax:float=1, alpha:Optional[float] = ..., co
     """
     ...
 
-def axvspan(xmin:float, xmax:float, ymin:float=0, ymax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ..., hatch:Optional[str] = ..., hatch_color:Optional[ColorLike] = ..., hatch_linewidth:Optional[float] = ..., hatch_distance:Optional[float] = ...) -> None:
+def axvspan(xmin:float, xmax:float, ymin:float=0, ymax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., c:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ..., hatch:Optional[str] = ..., hatch_color:Optional[ColorLike] = ..., hatch_linewidth:Optional[float] = ..., hatch_distance:Optional[float] = ...) -> None:
     """
     Draw a vertical span to the selected axis between given x coordinates.
 
@@ -2259,7 +2409,7 @@ def axvspan(xmin:float, xmax:float, ymin:float=0, ymax:float=1, alpha:Optional[f
     """
     ...
 
-def axhspan(ymin:float, ymax:float, xmin:float=0, xmax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ..., hatch:Optional[str] = ..., hatch_color:Optional[ColorLike] = ..., hatch_linewidth:Optional[float] = ..., hatch_distance:Optional[float] = ...) -> None:
+def axhspan(ymin:float, ymax:float, xmin:float=0, xmax:float=1, alpha:Optional[float] = ..., color:Optional[ColorLike] = ..., c:Optional[ColorLike] = ..., linestyle:Optional[str] = ..., linewidth:Optional[float] = ..., label:Optional[str] = ..., hatch:Optional[str] = ..., hatch_color:Optional[ColorLike] = ..., hatch_linewidth:Optional[float] = ..., hatch_distance:Optional[float] = ...) -> None:
     """
     Draw a horizontal span to the selected axis between given y coordinates.
 
@@ -2355,7 +2505,7 @@ def gca() -> Axes:
     """
     ...
 
-def tight_layout(h_pad: float=0, w_pad: float=0, rect: tuple[float, float, float, float]=(0, 0, 1, 1)) -> None:
+def tight_layout(h_pad: float=0, w_pad: float=0, rect: tuple[float, float, float, float]=(0, 0, 1, 1), ignore_colorbars: bool=False) -> None:
     """
     This method works a bit differently than matplotlib's. It requires local pdflatex to compile the empty axis and estimate the required paddings. It will also try adjusting the size of the axis in a way to make whole figure match the set size. It works only with groupplots (TikzConfig.USE_GROUPPLOTS = True). Simulation ignores most of the TikzConfig settings regarding padding, additional padding is set using kwargs here.
     
@@ -2367,6 +2517,9 @@ def tight_layout(h_pad: float=0, w_pad: float=0, rect: tuple[float, float, float
         Additional padding between columns of subplots, in cm.
     rect: tuple of 4 floats, optional
         Rectangle in normalized coordinates which the whole subplot will fit into. (left, bottom, right, top) in the range [0, 1].
+    ignore_colorbars: bool, optional
+        If True, colorbars will be ignored when computing the layout. Might be useful for big colorbars, which extend beyond single axis.
+
     """
     ...
 

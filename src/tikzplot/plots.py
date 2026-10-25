@@ -74,7 +74,7 @@ def legend(*args, **kwargs):
     _current_axes.legend(*args, **kwargs)
 
 def subplot(nrows, ncols, index, sharex=None, sharey=None, projection=None, polar=False):
-    global _current_axes
+    global _current_axes, _current_figure
 
     if _current_figure is None:
         figure()

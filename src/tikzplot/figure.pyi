@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import numpy as np
-from typing import Optional, Any
+from numpy.typing import NDArray
+from typing import Optional, Any, TypeVar, Protocol, TypedDict, Iterator
 from typing_extensions import Literal, Sequence, overload, Union
 
 from tikzplot.styles import Styles
@@ -12,6 +13,24 @@ from .config import TikzConfig
 from .colorbar import Colorbar
 
 ShareOptions = Optional[bool] | Literal["row", "col", "all", "none"]
+
+_AxT = TypeVar("_AxT", covariant=True)
+class AxisArray1D(Protocol[_AxT]):
+    @overload
+    def __getitem__(self, key: int) -> _AxT: ...
+    @overload
+    def __getitem__(self, key: slice) -> AxisArray1D[_AxT]: ...
+    def __iter__(self) -> Iterator[_AxT]: ...
+    def __len__(self) -> int: ...
+class AxisArray2D(Protocol[_AxT]):
+    @overload
+    def __getitem__(self, key: tuple[int, int]) -> _AxT: ...
+    @overload
+    def __getitem__(self, key: int | slice | tuple[slice, slice] | tuple[int, slice] | tuple[slice, int]) -> AxisArray1D[_AxT]: ...
+    def __iter__(self) -> Iterator[AxisArray1D[_AxT]]: ...
+    def __len__(self) -> int: ...
+class _SubplotKw3D(TypedDict):
+    projection: Literal["3d"]
 
 class Figure:
     def __init__(self, style: Styles) -> None: ...
@@ -53,15 +72,101 @@ class Figure:
         """
         ...
 
+    @overload
     def subplots(
         self,
-        nrows: int = 1,
-        ncols: int = 1,
-        sharex: Optional[ShareOptions] = None,
-        sharey: Optional[ShareOptions] = None,
-        subplot_kw: Optional[dict] = None,
-        figsize: Optional[tuple[float, float]] = None,
-    ) -> Any:
+        nrows: Literal[1] = 1,
+        ncols: Literal[1] = 1,
+        *,
+        sharex: Optional[Any] = ...,
+        sharey: Optional[Any] = ...,
+        subplot_kw: _SubplotKw3D,
+        figsize: Optional[tuple[float, float]] = ...,
+    ) -> tuple[Figure, Axes3]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+
+    @overload
+    def subplots(   # type: ignore[overload-overlap, reportOverlappingOverload]
+        self,
+        nrows: Literal[1],
+        ncols: int,
+        *,
+        sharex: Optional[Any] = ...,
+        sharey: Optional[Any] = ...,
+        subplot_kw: _SubplotKw3D,
+        figsize: Optional[tuple[float, float]] = ...,
+    ) -> tuple[Figure, AxisArray1D[Axes3]]: ...
+
+    @overload
+    def subplots(
+        self,
+        nrows: int,
+        ncols: Literal[1],
+        *,
+        sharex: Optional[Any] = ...,
+        sharey: Optional[Any] = ...,
+        subplot_kw: _SubplotKw3D,
+        figsize: Optional[tuple[float, float]] = ...,
+    ) -> tuple[Figure, AxisArray1D[Axes3]]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+
+    @overload
+    def subplots(
+        self,
+        nrows: int,
+        ncols: int,
+        *,
+        sharex: Optional[Any] = ...,
+        sharey: Optional[Any] = ...,
+        subplot_kw: _SubplotKw3D,
+        figsize: Optional[tuple[float, float]] = ...,
+    ) -> tuple[Figure, AxisArray2D[Axes3]]: ... # Catch-all fallback
+
+    @overload
+    def subplots(
+        self,
+        nrows: Literal[1] = 1,
+        ncols: Literal[1] = 1,
+        *,
+        sharex: Optional[Any] = ...,
+        sharey: Optional[Any] = ...,
+        subplot_kw: Optional[dict[str, Any]] = ...,
+        figsize: Optional[tuple[float, float]] = ...,
+    ) -> tuple[Figure, Axes]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+
+    @overload
+    def subplots(   # type: ignore[overload-overlap, reportOverlappingOverload]
+        self,
+        nrows: Literal[1],
+        ncols: int,
+        *,
+        sharex: Optional[Any] = ...,
+        sharey: Optional[Any] = ...,
+        subplot_kw: Optional[dict[str, Any]] = ...,
+        figsize: Optional[tuple[float, float]] = ...,
+    ) -> tuple[Figure, AxisArray1D[Axes]]: ... 
+
+    @overload
+    def subplots(
+        self,
+        nrows: int,
+        ncols: Literal[1],
+        *,
+        sharex: Optional[Any] = ...,
+        sharey: Optional[Any] = ...,
+        subplot_kw: Optional[dict[str, Any]] = ...,
+        figsize: Optional[tuple[float, float]] = ...,
+    ) -> tuple[Figure, AxisArray1D[Axes]]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+
+    @overload
+    def subplots(
+        self,
+        nrows: int,
+        ncols: int,
+        *,
+        sharex: Optional[Any] = ...,
+        sharey: Optional[Any] = ...,
+        subplot_kw: Optional[dict[str, Any]] = ...,
+        figsize: Optional[tuple[float, float]] = ...,
+    ) -> tuple[Figure, AxisArray2D[Axes]]:  # type: ignore[overload-overlap]
         """
         Create a figure and a set of subplots.
 
@@ -206,7 +311,7 @@ class Figure:
     def _add_global(self, setting: str) -> None: ...
     def _next_coordinate_name(self) -> str: ...
     def _add_text(self, text: object) -> None: ...
-    def tight_layout(self, h_pad: float=0, w_pad: float=0, rect: tuple[float, float, float, float]=(0, 0, 1, 1)) -> None:
+    def tight_layout(self, h_pad: float=0, w_pad: float=0, rect: tuple[float, float, float, float]=(0, 0, 1, 1), ignore_colorbars: bool=False) -> None:
         """
         This method works a bit differently than matplotlib's. It requires local pdflatex to compile the empty axis and estimate the required paddings. It will also try adjusting the size of the axis in a way to make whole figure match the set size. It works only with groupplots (TikzConfig.USE_GROUPPLOTS = True). Simulation ignores most of the TikzConfig settings regarding padding, additional padding is set using kwargs here.
 
@@ -218,6 +323,8 @@ class Figure:
             Additional padding between columns of subplots, in cm.
         rect: tuple of 4 floats, optional
             Rectangle in normalized coordinates which the whole subplot will fit into. (left, bottom, right, top) in the range [0, 1].
+        ignore_colorbars: bool, optional
+            If True, colorbars will be ignored when computing the layout. Might be useful for big colorbars, which extend beyond single axis.
         """
         ...
     def _add_required_package(self, package: str) -> None: ...

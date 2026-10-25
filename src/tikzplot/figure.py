@@ -377,7 +377,6 @@ class Figure:
             return w, h
         return default()
 
-
     def _get_spacing(self, row, col):
         if not self._spacings:
             self._compute_group_spacing()
@@ -659,7 +658,7 @@ class Figure:
             for j in self._lims[k]:
                 lines0.append(f"\\def{j}{{{self._lims[k][j]}}}")
         lines = lines0 + lines
-        output = preambule + "\n" + "\n".join(lines) + "\n" + fin
+        output = preambule + "\n".join(lines) + "\n" + fin
         return output
 
     def _add_indents(self, content):
@@ -671,6 +670,7 @@ class Figure:
         for line in lines:
             current = 0
             if len(line.strip()) == 0 or line.strip() == ",":
+                output.append(line)
                 continue
             openers = r"\\begin\{([a-zA-Z0-9]+)\}"
             closers = r"\\end\{([a-zA-Z0-9]+)\}"
@@ -736,7 +736,7 @@ class Figure:
     def _add_arrow(self, arrow):
         self._arrows.append(arrow)
 
-    def tight_layout(self, h_pad=0, w_pad=0, rect=(0,0,1,1)):
+    def tight_layout(self, h_pad=0, w_pad=0, rect=(0,0,1,1), ignore_colorbars=False):
         TikzConfig.SCALE_ONLY_AXIS = True
         if not TikzConfig.USE_GROUPPLOTS:
             print("Tight layout is only available when using groupplots (TikzConfig.USE_GROUPPLOTS). Command will be ignored.")
@@ -745,11 +745,10 @@ class Figure:
             for q in rect:
                 if not (0 <= q <= 1):
                     raise ValueError("rect values must be in the range [0, 1]")
-            tight_params = {"h_pad": h_pad, "w_pad": w_pad, "rect": rect}
+            tight_params = {"h_pad": h_pad, "w_pad": w_pad, "rect": rect, "ignore_colorbars": ignore_colorbars}
             self._tight_params |= tight_params
         else:
             print("Tight layout requires local pdflatex compiling, which is not available. Command will be ignored.")
-        
 
     def _add_required_package(self, package):
         if package not in self._required_packages:

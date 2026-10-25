@@ -1,5 +1,5 @@
 import itertools
-from typing import Any, Sequence
+from typing import Any, Iterable, Sequence
 
 import numpy as np
 from pathlib import Path
@@ -577,6 +577,7 @@ class Single(BaseGraph):
                             idx_keep = np.linspace(0, len(g)-1, margin, dtype=int)
                             g = g[idx_keep]
                         elif TikzConfig.REDUCE_METHOD in [1,2]:
+
                             xs, ys = g[:,0], g[:,1]
                             if xmode == "log":
                                 fac = xM / xm
@@ -649,9 +650,9 @@ class Graph(BaseGraph):
         elif isinstance(coordinates, tuple):
             self._classic = True
             x,y=coordinates
-            if isinstance(x, (list, tuple)):
+            if not isinstance(x, Iterable):
                 x = [x]
-            if isinstance(y, (list, tuple)):
+            if not isinstance(y, Iterable):
                 y = [y]
             self._x = np.asarray(x)
             self._y = np.asarray(y)
@@ -1061,7 +1062,9 @@ class Graph(BaseGraph):
             assert xm != None and xM != None and ym != None and yM != None
             l = len(self._x)
             if l > limit:
-                if TikzConfig.REDUCE_METHOD == 0:
+                if TikzConfig.REDUCE_METHOD == 0 or "stackplot" in self._settings:
+                    if "stackplot" in self._settings and TikzConfig.REDUCE_METHOD != 0:
+                        print("Warning: advanced point reduction methods are not yet supported for stackplot, simple reduction (mode 0) will be used instead.")
                     idx_keep = np.linspace(0, l-1, limit, dtype=int)
                     self._x = self._x[idx_keep]
                     self._y = self._y[idx_keep]
@@ -1159,6 +1162,12 @@ class Graph3(BaseGraph):
         if isinstance(coordinates, tuple):
             self._classic = True
             x,y,z=coordinates
+            if not isinstance(x, Iterable):
+                x = [x]
+            if not isinstance(y, Iterable):
+                y = [y]
+            if not isinstance(z, Iterable):
+                z = [z]
             self._x = np.asarray(x)
             self._y = np.asarray(y)
             self._z = np.asarray(z)
