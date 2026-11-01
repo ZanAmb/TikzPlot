@@ -86,6 +86,10 @@ class Figure:
         axes = self._add_subplots(nrows, ncols, sharex, sharey, subplot_kw)
         if "figsize" in kwargs:
             self.set_size_inches(kwargs["figsize"])
+        if "width_ratios" in kwargs:
+            self._wratios = kwargs["width_ratios"]
+        if "height_ratios" in kwargs:
+            self._hratios = kwargs["height_ratios"]
         if nrows * ncols == 1:
             return axes[0]
         grid = []

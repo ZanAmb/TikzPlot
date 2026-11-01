@@ -265,7 +265,7 @@ def _tex_to_rgb(color):
         else:
             components = color.split("!")
             if len(components) == 1:
-                color = _TEX_COLOR_MAP.get(components[0], (0,0,0))
+                color = [q / 255 for q in _TEX_COLOR_MAP.get(components[0], (0,0,0))]
             else:
                 base = components[0]
                 if len(components) == 3:
@@ -275,9 +275,9 @@ def _tex_to_rgb(color):
                 ratio = int(components[1]) / 100
                 r1,g1,b1 = _TEX_COLOR_MAP.get(base, (0,0,0))
                 r2,g2,b2 = _TEX_COLOR_MAP.get(second, (255,255,255))
-                r = int(r1 * (1 - ratio) + r2 * ratio)
-                g = int(g1 * (1 - ratio) + g2 * ratio)
-                b = int(b1 * (1 - ratio) + b2 * ratio)
+                r = int(r1 * (1 - ratio) + r2 * ratio) / 255
+                g = int(g1 * (1 - ratio) + g2 * ratio) / 255
+                b = int(b1 * (1 - ratio) + b2 * ratio) / 255
                 color = (r,g,b)
     return color
 

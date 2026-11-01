@@ -82,7 +82,9 @@ class Figure:
         sharey: Optional[Any] = ...,
         subplot_kw: _SubplotKw3D,
         figsize: Optional[tuple[float, float]] = ...,
-    ) -> tuple[Figure, Axes3]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+        height_ratios: Optional[Sequence[float|int]]= ...,
+        width_ratios: Optional[Sequence[float|int]]= ...
+    ) -> Axes3: ... # type: ignore[overload-overlap, reportOverlappingOverload]
 
     @overload
     def subplots(   # type: ignore[overload-overlap, reportOverlappingOverload]
@@ -94,6 +96,8 @@ class Figure:
         sharey: Optional[Any] = ...,
         subplot_kw: _SubplotKw3D,
         figsize: Optional[tuple[float, float]] = ...,
+        height_ratios: Optional[Sequence[float|int]]= ...,
+        width_ratios: Optional[Sequence[float|int]]= ...
     ) -> tuple[Figure, AxisArray1D[Axes3]]: ...
 
     @overload
@@ -106,7 +110,9 @@ class Figure:
         sharey: Optional[Any] = ...,
         subplot_kw: _SubplotKw3D,
         figsize: Optional[tuple[float, float]] = ...,
-    ) -> tuple[Figure, AxisArray1D[Axes3]]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+        height_ratios: Optional[Sequence[float|int]]= ...,
+        width_ratios: Optional[Sequence[float|int]]= ...
+    ) -> AxisArray1D[Axes3]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
 
     @overload
     def subplots(
@@ -118,7 +124,9 @@ class Figure:
         sharey: Optional[Any] = ...,
         subplot_kw: _SubplotKw3D,
         figsize: Optional[tuple[float, float]] = ...,
-    ) -> tuple[Figure, AxisArray2D[Axes3]]: ... # Catch-all fallback
+        height_ratios: Optional[Sequence[float|int]]= ...,
+        width_ratios: Optional[Sequence[float|int]]= ...
+    ) -> AxisArray2D[Axes3]: ... # Catch-all fallback
 
     @overload
     def subplots(
@@ -130,7 +138,9 @@ class Figure:
         sharey: Optional[Any] = ...,
         subplot_kw: Optional[dict[str, Any]] = ...,
         figsize: Optional[tuple[float, float]] = ...,
-    ) -> tuple[Figure, Axes]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+        height_ratios: Optional[Sequence[float|int]]= ...,
+        width_ratios: Optional[Sequence[float|int]]= ...
+    ) -> Axes: .. # type: ignore[overload-overlap, reportOverlappingOverload]
 
     @overload
     def subplots(   # type: ignore[overload-overlap, reportOverlappingOverload]
@@ -142,7 +152,9 @@ class Figure:
         sharey: Optional[Any] = ...,
         subplot_kw: Optional[dict[str, Any]] = ...,
         figsize: Optional[tuple[float, float]] = ...,
-    ) -> tuple[Figure, AxisArray1D[Axes]]: ... 
+        height_ratios: Optional[Sequence[float|int]]= ...,
+        width_ratios: Optional[Sequence[float|int]]= ...
+    ) -> AxisArray1D[Axes]: ... 
 
     @overload
     def subplots(
@@ -154,7 +166,9 @@ class Figure:
         sharey: Optional[Any] = ...,
         subplot_kw: Optional[dict[str, Any]] = ...,
         figsize: Optional[tuple[float, float]] = ...,
-    ) -> tuple[Figure, AxisArray1D[Axes]]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
+        height_ratios: Optional[Sequence[float|int]]= ...,
+        width_ratios: Optional[Sequence[float|int]]= ...
+    ) -> AxisArray1D[Axes]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
 
     @overload
     def subplots(
@@ -166,7 +180,9 @@ class Figure:
         sharey: Optional[Any] = ...,
         subplot_kw: Optional[dict[str, Any]] = ...,
         figsize: Optional[tuple[float, float]] = ...,
-    ) -> tuple[Figure, AxisArray2D[Axes]]:  # type: ignore[overload-overlap]
+        height_ratios: Optional[Sequence[float|int]]= ...,
+        width_ratios: Optional[Sequence[float|int]]= ...
+    ) -> AxisArray2D[Axes]:  # type: ignore[overload-overlap]
         """
         Create a figure and a set of subplots.
 
@@ -189,6 +205,12 @@ class Figure:
 
         figsize: tuple of 2 floats, optional
             Figure size in inches (width, height).
+
+        height_ratios : list of float, optional
+            Ratios for the heights of the rows. Must match the number of rows.
+
+        width_ratios : list of float, optional
+            Ratios for the widths of the columns. Must match the number of columns.
         """
         ...
 

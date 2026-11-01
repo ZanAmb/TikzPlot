@@ -1,3 +1,5 @@
+from typing import Optional
+
 import numpy as _np
 
 from tikzplot.styles import Styles
@@ -6,10 +8,11 @@ from .figure import Figure
 from .state import main_name, next_show_num
 from .config import TikzConfig
 
+from .axes import Axes
 from .axes3d import Axes3
 
 _current_figure = None
-_current_axes = None
+_current_axes: Optional[Axes | Axes3] = None
 
 style = Styles()
 
@@ -92,8 +95,11 @@ def subplots(nrows=1, ncols=1, sharex=None, sharey=None, subplot_kw=None, **kwar
         if isinstance(axs[0], _np.ndarray):
             _current_axes = axs[0, 0]
         else:
-            _current_axes = axs[0]
+            a = axs[0]
+            assert isinstance(a, (Axes, Axes3))
+            _current_axes = a
     else:
+        assert isinstance(axs, (Axes, Axes3))
         _current_axes = axs
     return _current_figure, axs
 
@@ -198,6 +204,7 @@ def text(*args, **kwargs):
 def annotate(*args, **kwargs):
     _ensure_axes()
     assert _current_axes
+    assert isinstance(_current_axes, Axes), "annotate is not yet supported for 3D axes."
     return _current_axes.annotate(*args, **kwargs)
 
 def hlines(*args, **kwargs):
@@ -469,6 +476,8 @@ def show(standalone=None, print_requirements=False):
 def clf():
     assert _current_figure
     _current_figure.clear()
+    global _current_axes
+    _current_axes = None
 
 def gca():
     _ensure_axes()

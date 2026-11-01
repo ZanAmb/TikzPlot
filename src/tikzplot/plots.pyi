@@ -78,6 +78,8 @@ def subplots(
     sharey: Optional[Any] = ...,
     subplot_kw: _SubplotKw3D,
     figsize: Optional[tuple[float, float]] = ...,
+    height_ratios: Optional[Sequence[float]] = ...,
+    width_ratios: Optional[Sequence[float]] = ...
 ) -> tuple[Figure, Axes3]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
 
 @overload
@@ -89,6 +91,8 @@ def subplots(   # type: ignore[overload-overlap, reportOverlappingOverload]
     sharey: Optional[Any] = ...,
     subplot_kw: _SubplotKw3D,
     figsize: Optional[tuple[float, float]] = ...,
+    height_ratios: Optional[Sequence[float]] = ...,
+    width_ratios: Optional[Sequence[float]] = ...
 ) -> tuple[Figure, AxisArray1D[Axes3]]: ...
 
 @overload
@@ -100,6 +104,8 @@ def subplots(
     sharey: Optional[Any] = ...,
     subplot_kw: _SubplotKw3D,
     figsize: Optional[tuple[float, float]] = ...,
+    height_ratios: Optional[Sequence[float]] = ...,
+    width_ratios: Optional[Sequence[float]] = ...
 ) -> tuple[Figure, AxisArray1D[Axes3]]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
 
 @overload
@@ -111,6 +117,8 @@ def subplots(
     sharey: Optional[Any] = ...,
     subplot_kw: _SubplotKw3D,
     figsize: Optional[tuple[float, float]] = ...,
+    height_ratios: Optional[Sequence[float]] = ...,
+    width_ratios: Optional[Sequence[float]] = ...
 ) -> tuple[Figure, AxisArray2D[Axes3]]: ... # Catch-all fallback
 
 @overload
@@ -122,6 +130,8 @@ def subplots(
     sharey: Optional[Any] = ...,
     subplot_kw: Optional[dict[str, Any]] = ...,
     figsize: Optional[tuple[float, float]] = ...,
+    height_ratios: Optional[Sequence[float]] = ...,
+    width_ratios: Optional[Sequence[float]] = ...
 ) -> tuple[Figure, Axes]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
 
 @overload
@@ -133,6 +143,8 @@ def subplots(   # type: ignore[overload-overlap, reportOverlappingOverload]
     sharey: Optional[Any] = ...,
     subplot_kw: Optional[dict[str, Any]] = ...,
     figsize: Optional[tuple[float, float]] = ...,
+    height_ratios: Optional[Sequence[float]] = ...,
+    width_ratios: Optional[Sequence[float]] = ...
 ) -> tuple[Figure, AxisArray1D[Axes]]: ... 
 
 @overload
@@ -144,6 +156,8 @@ def subplots(
     sharey: Optional[Any] = ...,
     subplot_kw: Optional[dict[str, Any]] = ...,
     figsize: Optional[tuple[float, float]] = ...,
+    height_ratios: Optional[Sequence[float]] = ...,
+    width_ratios: Optional[Sequence[float]] = ...
 ) -> tuple[Figure, AxisArray1D[Axes]]: ... # type: ignore[overload-overlap, reportOverlappingOverload]
 
 @overload
@@ -155,6 +169,8 @@ def subplots(
     sharey: Optional[Any] = ...,
     subplot_kw: Optional[dict[str, Any]] = ...,
     figsize: Optional[tuple[float, float]] = ...,
+    height_ratios: Optional[Sequence[float]] = ...,
+    width_ratios: Optional[Sequence[float]] = ...
 ) -> tuple[Figure, AxisArray2D[Axes]]:  # type: ignore[overload-overlap]
     """
     Create a figure and a set of subplots.
@@ -178,6 +194,12 @@ def subplots(
 
     figsize: tuple of 2 floats, optional
         Figure size in inches (width, height).
+
+    height_ratios : list of float, optional
+        Ratios for the heights of the rows. Must match the number of rows.
+
+    width_ratios : list of float, optional
+        Ratios for the widths of the columns. Must match the number of columns.
     """
     ...
 
@@ -304,7 +326,7 @@ def yscale(*args: Any, base: Optional[float] = ...) -> None:
     """
     ...
 
-def xticks(*ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: Optional[float] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
+def xticks(*ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., scaled: Optional[bool] = ..., fontsize: Optional[float] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
         """
         Set x-axis ticks and their labels.
 
@@ -315,6 +337,9 @@ def xticks(*ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: O
 
         labels: sequence of str, optional
             Labels for the ticks. If not provided, the tick positions will be used as labels.
+            
+        scaled: bool, optional
+            If False, automatic tick labels will be written without scale factor (e.g., 1e-3). If unchanged, LaTeX default is used.
 
         fontsize: float, optional
             Font size of the tick labels.
@@ -332,7 +357,7 @@ def xticks(*ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: O
             Vertical alignment of the tick labels.
         """
         ...
-def yticks(*ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: Optional[Literal["xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large"] | int] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
+def yticks(*ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., scaled: Optional[bool] = ..., fontsize: Optional[Literal["xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large"] | int] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
         """
         Set y-axis ticks and their labels.
 
@@ -343,6 +368,9 @@ def yticks(*ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: O
 
         labels: sequence of str, optional
             Tick labels, if not provided, the tick positions are used as labels
+
+        scaled: bool, optional
+            If False, automatic tick labels will be written without scale factor (e.g., 1e-3). If None, LateX default is used.
 
         fontsize: FontSize or int, optional
             Font size of tick labels
@@ -395,7 +423,7 @@ def set_minorticks_num(num: int) -> None:
     num: int
         Number of minor ticks between major ticks.
     """
-def legend(*args: Any, loc: Optional[Union[int,str,Tuple[float,float]]] = ..., facecolor: Optional[ColorLike] = ..., edgecolor: Optional[ColorLike] = ..., labelcolor: Optional[ColorLike] = ..., frameon: Optional[bool] = ..., anchor: Optional[Literal["north", "south", "east", "west", "center", "north west", "north east", "south west", "south east"]] = ..., fontsize: Optional[FontSize] = ..., ncols: Optional[int] = 1, reverse: Optional[bool] = False) -> None:
+def legend(*args: Any, loc: Optional[Union[int,Literal["upper right", "upper left", "lower left", "lower right", "right", "center left", "center right", "lower center", "upper center", "center"],Tuple[float,float]]] = ..., facecolor: Optional[ColorLike] = ..., edgecolor: Optional[ColorLike] = ..., labelcolor: Optional[ColorLike] = ..., frameon: Optional[bool] = ..., anchor: Optional[Literal["north", "south", "east", "west", "center", "north west", "north east", "south west", "south east"]] = ..., fontsize: Optional[FontSize] = ..., ncols: Optional[int] = 1, reverse: Optional[bool] = False) -> None:
     """
     Show legend for the selected axis. Despite arguments requires at least one plotted element on the axis (not necesarily with label) to show up (LaTeX does not allow legend on empty axis).
 

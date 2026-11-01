@@ -1896,7 +1896,7 @@ class BaseAxes:
         Set y-axis scale (to log).
         """
         ...
-    def set_yticks(self, *ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
+    def set_yticks(self, *ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., scaled: Optional[bool] = ..., fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
         """
         Set y-axis ticks and their labels.
 
@@ -1907,6 +1907,9 @@ class BaseAxes:
 
         labels: sequence of str, optional
             Tick labels, if not provided, the tick positions are used as labels
+
+        scaled: bool, optional
+            If False, automatic tick labels will be written without scale factor (e.g., 1e-3). If unchanged, LateX default is used.
 
         fontsize: FontSize or int, optional
             Font size of tick labels
@@ -2029,7 +2032,7 @@ class BaseAxes:
         Set x-axis scale (to log).
         """
         ...
-    def set_xticks(self, *ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
+    def set_xticks(self, *ticks: ArrayLike, labels: Optional[Sequence[str]] = ..., scaled: Optional[bool] = ..., fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., rotation: Optional[float|int]= ..., ha: Optional[Literal["left", "center", "right"]] = ..., horizontalalignment: Optional[Literal["left", "center", "right"]] = ..., va: Optional[Literal["top", "center", "bottom"]] = ..., verticalalignment: Optional[Literal["top", "center", "bottom"]] = ...) -> None: 
         """
         Set x-axis ticks and their labels.
 
@@ -2040,6 +2043,9 @@ class BaseAxes:
 
         labels: sequence of str, optional
             Labels for the ticks. If not provided, the tick positions will be used as labels.
+
+        scaled: bool, optional
+            If False, automatic tick labels will be written without scale factor (e.g., 1e-3). If unchanged, LaTeX default is used.
 
         fontsize: FontSize, optional
             Font size of the tick labels.
@@ -2116,7 +2122,7 @@ class BaseAxes:
         """
         ...
         
-    def legend(self, *args: Any, loc: Optional[Union[int,str,Tuple[float,float]]] = ..., facecolor: Optional[ColorLike] = ..., edgecolor: Optional[ColorLike] = ..., labelcolor: Optional[ColorLike] = ..., frameon: Optional[bool] = ..., anchor: Optional[Literal["north", "south", "east", "west", "center", "north west", "north east", "south west", "south east"]] = ..., fontsize: Optional[Literal["xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large"] | int] = ..., ncols: Optional[int] = 1, reverse: Optional[bool] = False) -> None:
+    def legend(self, *args: Any, loc: Optional[Union[int,Literal["upper right", "upper left", "lower left", "lower right", "right", "center left", "center right", "lower center", "upper center", "center"],Tuple[float,float]]] = ..., facecolor: Optional[ColorLike] = ..., edgecolor: Optional[ColorLike] = ..., labelcolor: Optional[ColorLike] = ..., frameon: Optional[bool] = ..., anchor: Optional[Literal["north", "south", "east", "west", "center", "north west", "north east", "south west", "south east"]] = ..., fontsize: Optional[Literal["xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large"] | int] = ..., ncols: Optional[int] = 1, reverse: Optional[bool] = False) -> None:
         """
         Show legend for the selected axis. Despite arguments requires at least one plotted element on the axis (not necesarily with label) to show up (LaTeX does not allow legend on empty axis).
 

@@ -45,7 +45,7 @@ class _Colorbar:
         if "cmap" in kwargs:
             self._cmap = kwargs["cmap"]
             if isinstance(self._cmap, list):
-                self._cmap = [tuple(i / 255 for i in _tex_color_rgb(c)[0]) for c in self._cmap]
+                self._cmap = [tuple(i for i in _tex_color_rgb(c)[0]) for c in self._cmap]
         if "lower" in kwargs:
             self._lower = kwargs["lower"]
         if "upper" in kwargs:
@@ -245,16 +245,16 @@ class _Colorbar:
             if self._targets is not None:
                 for i in range(len(self._targets)):
                     r,g,b = colors[i]
-                    output.append(f"    rgb({self._targets[i]})=({r:.4f}, {g:.4f}, {b:.4f})")
+                    output.append(f"rgb({self._targets[i]})=({r:.4f}, {g:.4f}, {b:.4f})")
             else:
                 for r, g, b in colors:
-                    output.append(f"    rgb=({r:.4f}, {g:.4f}, {b:.4f})")
+                    output.append(f"rgb=({r:.4f}, {g:.4f}, {b:.4f})")
         else:
             lims = _np.linspace(0,1, self._divs+1, endpoint=True)
             lims[-1] += 0.001
             for i in range(self._divs):
                 r,g,b = colors[i]
-                output.append(f"    rgb({lims[i]})=({r:.4f}, {g:.4f}, {b:.4f}) rgb({lims[i+1]-0.001})=({r:.4f}, {g:.4f}, {b:.4f})")
+                output.append(f"rgb({lims[i]})=({r:.4f}, {g:.4f}, {b:.4f}) rgb({lims[i+1]-0.001})=({r:.4f}, {g:.4f}, {b:.4f})")
         output.append("}")        
         return "\n".join(output)
     

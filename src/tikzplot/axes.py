@@ -1,5 +1,3 @@
-from math import isqrt
-from turtle import pos
 from typing import Any, Iterable, Tuple
 import copy
 
@@ -644,9 +642,9 @@ class BaseAxes:
         if "colors" in kwargs:
             colors = kwargs.pop("colors")
             if isinstance(colors, list):
-                trgts = None if _np.isclose(_np.min(_np.diff(levels)), _np.max(_np.diff(levels))) else levels
+                #trgts = None if _np.isclose(_np.min(_np.diff(levels)), _np.max(_np.diff(levels))) else levels
                 kwargs["cmap"] = colors
-                cb = Colorbar(cmap=colors, lower=vmin, upper=vmax, targets=trgts)
+                cb = Colorbar(cmap=colors, lower=vmin, upper=vmax, targets=levels)
             else:
                 cb = None
                 kwargs["color"] = colors
@@ -1800,11 +1798,13 @@ class BaseAxes:
         if "base" in kwargs:
             self._axis_options["log basis y"] = kwargs["base"]
 
-    def set_yticks(self, *ticks, labels=None, **kwargs):
+    def set_yticks(self, *ticks, labels=None, scaled=None, **kwargs):
         pass_to_labels = {"rotation", "va", "verticalalignment", "ha", "horizontalalignment"}
         kws = {"color", "c", "fontsize"} | pass_to_labels
         kwargs = self._check_kwargs("set_yticks", kws, **kwargs)
         st = {}
+        if scaled is not None:
+            self._axis_options["scaled y ticks"] = "true" if scaled else "false"
         if "color" in kwargs or "c" in kwargs:
             c = kwargs.get("color", kwargs.get("c", None))
             st["text"] = self._match_color(c)
@@ -1818,14 +1818,14 @@ class BaseAxes:
         if ticks:
             if len(ticks) == 2:
                 ticks, labels = ticks
-            elif len(ticks) == 1 and isinstance(ticks[0], (list, tuple)):
-                ticks = ticks[0]
+            elif len(ticks) == 1 and isinstance(ticks[0], Iterable):
+                ticks = list(ticks[0])
             else: raise Warning("Too many positional arguments for set_xticks. Expected 1 or 2.")
             if list(ticks) != []:
                 s_ticks = map(str, ticks)
                 self._axis_options["ytick"]=f"{{{','.join(s_ticks)}}}"
                 if labels is not None and len(labels)==len(ticks):
-                    self._axis_options["yticklabels"]=f"{{{tex_text(','.join    (labels))}}}"
+                    self._axis_options["yticklabels"]=f"{{{tex_text(','.join(labels))}}}"
                 elif labels is not None and len(labels) == 0:
                     self._axis_options["yticklabels"]=r"{}"
                     self._yticks = False
@@ -1877,6 +1877,7 @@ class BaseAxes:
                     self._axis_options["yticklabels"]=f"{{{tex_text(','.join(labels[0]))}}}"
                 else:
                     self._axis_options["yticklabels"]=r"{}"
+                    self._axis_options["scaled y ticks"]="false"
                     self._yticks = False
 
     def set_xlabel(self, label, **kwargs):
@@ -2021,12 +2022,14 @@ class BaseAxes:
         if "base" in kwargs:
             self._axis_options["log basis x"] = kwargs["base"]
 
-    def set_xticks(self, *ticks, labels=None, **kwargs):
+    def set_xticks(self, *ticks, labels=None, scaled=None, **kwargs):
         if isinstance(self, Secondary):
             return self._primary.set_xticks(*ticks, labels=labels, **kwargs)
         pass_to_labels = {"rotation", "ha", "horizontalalignment", "va", "verticalalignment"}
         kws = {"color", "c", "fontsize"} | pass_to_labels
         kwargs = self._check_kwargs("set_xticks", kws, **kwargs)
+        if scaled is not None:
+            self._axis_options["scaled x ticks"] = "true" if scaled else "false"
         st = {}
         if "color" in kwargs or "c" in kwargs:
             c = kwargs.get("color", kwargs.get("c", None))
@@ -2041,8 +2044,8 @@ class BaseAxes:
         if ticks:
             if len(ticks) == 2:
                 ticks, labels = ticks
-            elif len(ticks) == 1 and isinstance(ticks[0], (list, tuple)):
-                ticks = ticks[0]
+            elif len(ticks) == 1 and isinstance(ticks[0], Iterable):
+                ticks = list(ticks[0])
             else: raise Warning("Too many positional arguments for set_xticks. Expected 1 or 2.")
             if list(ticks) != []:
                 s_ticks = map(str, ticks)
@@ -2102,8 +2105,8 @@ class BaseAxes:
                     self._axis_options["xticklabels"]=f"{{{tex_text(','.join(labels[0]))}}}"
                 else:
                     self._axis_options["xticklabels"]=r"{}"
+                    self._axis_options["scaled x ticks"]="false"
                     self._xticks = False
-
 
     def tick_params(self, axis="both", **kwargs):
         kws = {"color", "c", "labelsize", "labelcolor", "colors", "direction", "top", "bottom", "left", "right", "labelbottom", "labelleft"}
@@ -2174,7 +2177,7 @@ class BaseAxes:
         elif self._axis_options["ytick pos"] == "none":
             self._update_axis_options("ytick style", {"draw": self._axis_options.pop("ytick pos")})
 
-    _LEGEND_LOC_MAP = ["best", "upper right", "upper left", "lower_left", "lower right", "right", "center left", "center right", "lower center", "upper center", "center"]
+    _LEGEND_LOC_MAP = ["best", "upper right", "upper left", "lower left", "lower right", "right", "center left", "center right", "lower center", "upper center", "center"]
     _ANCHOR_MAP = {"top": "north", "bottom": "south", "upper": "north", "lower": "south", "left": "west", "right": "east", "center": "center"}
     _FONT_SIZE_MAP = {"xx-small": "tiny", "x-small": "scriptsize", "small": "footnotesize", "medium": "small", "large": "normalsize", "x-large": "large", "xx-large": "Large"}
 
