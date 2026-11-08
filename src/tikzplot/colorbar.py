@@ -221,7 +221,7 @@ class _Colorbar:
         
         return list(zip(r, g, b))
     
-    def _generate_tex_colormap(self, cmap_name):
+    def _generate_tex_colormap(self, cmap_name, full_cbar=False):
         if isinstance(cmap_name, str):
             rev = False
             if cmap_name.endswith("_r"):
@@ -255,7 +255,11 @@ class _Colorbar:
             for i in range(self._divs):
                 r,g,b = colors[i]
                 output.append(f"rgb({lims[i]})=({r:.4f}, {g:.4f}, {b:.4f}) rgb({lims[i+1]-0.001})=({r:.4f}, {g:.4f}, {b:.4f})")
-        output.append("}")        
+        output.append("}")
+        if not full_cbar and self._lower is not None and self._upper is not None:
+            output[-1] += ","
+            output.append(f"point meta min={{{self._lower}}},")
+            output.append(f"point meta max={{{self._upper}}}")
         return "\n".join(output)
     
     def __str__(self):
@@ -263,7 +267,7 @@ class _Colorbar:
         from .axes3d import Axes3
         tridim = isinstance(self._axis, Axes3)
         lines = []
-        lines.append(f"colormap={self._generate_tex_colormap(self._cmap)},")
+        lines.append(f"colormap={self._generate_tex_colormap(self._cmap, full_cbar=True)},")
         lines.append(f"colorbar{' horizontal' if self._horizontal else ''},")
         lines.append(r"colorbar style={")
         if hasattr(self._axis._fig, "_style"):

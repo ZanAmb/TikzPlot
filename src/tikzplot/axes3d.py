@@ -1,5 +1,6 @@
 from typing import Any, Iterable
 import copy
+import warnings
 
 import numpy as _np
 import matplotlib.pyplot as _plt
@@ -259,7 +260,7 @@ class Axes3:
     def _check_kwargs(self, func, allowed, **kwargs):
         blacklist = set(kwargs) - allowed
         for b in blacklist:
-            raise Warning(f"Ignoring unknown kwarg for {func}: {b}")
+            warnings.warn(f"Ignoring unknown kwarg for {func}: {b}", Warning)
         return {k: v for k, v in kwargs.items() if k in allowed}
 
     def plot(self, xs, ys, zs, zdir="z", **kwargs):

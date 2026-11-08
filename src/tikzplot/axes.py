@@ -1,5 +1,6 @@
 from typing import Any, Iterable, Tuple
 import copy
+import warnings
 
 import numpy as _np
 import matplotlib.pyplot as _plt
@@ -189,7 +190,7 @@ class BaseAxes:
     def _check_kwargs(self, func, allowed, **kwargs):
         blacklist = set(kwargs) - allowed
         for b in blacklist:
-            raise Warning(f"Ignoring unknown kwarg for {func}: {b}")
+            warnings.warn(f"Ignoring unknown kwarg for {func}: {b}", Warning)
         return {k: v for k, v in kwargs.items() if k in allowed}
 
     def plot(self, *args, **kwargs):
@@ -881,7 +882,7 @@ class BaseAxes:
 
         stack = kwargs.pop("stacked", False)
         datas = {}
-        for kw in ["color", "c", "facecolor", "fc", "edgecolor", "ec", "label", "hatch", "hatch_color", "hatch_linewidth", "hatch_distance"]:
+        for kw in ["alpha", "color", "c", "facecolor", "fc", "edgecolor", "ec", "label", "hatch", "hatch_color", "hatch_linewidth", "hatch_distance"]:
             if kw in kwargs:
                 if isinstance(kwargs[kw], (list)):
                     if len(kwargs[kw]) != len(datasets):
@@ -939,7 +940,7 @@ class BaseAxes:
             data = datasets[i]
             settings = base_settings.copy()
             kws = datas.get(i, {})
-            passing_args = ["facecolor", "fc", "color", "c", "edgecolor", "ec", "label", "hatch", "hatch_color", "hatch_linewidth", "hatch_distance"]
+            passing_args = ["facecolor", "fc", "color", "c", "edgecolor", "ec", "label", "hatch", "hatch_color", "hatch_linewidth", "hatch_distance", "alpha"]
             for a in passing_args:
                 if a in kws:
                     settings[a] = kws[a]
@@ -1043,7 +1044,7 @@ class BaseAxes:
             except (ValueError, TypeError):
                 h_arr = _np.asarray(heights)
                 if h_arr.ndim == 2:
-                    datasets = [col for col in h_arr.T]
+                    datasets = [h_arr[:, i] for i in range(h_arr.shape[1])] #pyright: ignore reportGeneralTypeIssues
                 else:
                     raise ValueError("Invalid dataset structure.")
         else:
@@ -1051,13 +1052,13 @@ class BaseAxes:
             if h_arr.ndim == 1:
                 datasets = [h_arr]
             elif h_arr.ndim == 2:
-                datasets = [col for col in h_arr.T]
+                datasets = [h_arr[:, i] for i in range(h_arr.shape[1])] #pyright: ignore reportGeneralTypeIssues
             else:
                 raise ValueError(f"Input must be 1D or 2D, got {h_arr.ndim}D.")
 
         xs = kwargs.pop("positions", range(len(datasets)))
-        if len(xs) != len(datasets):
-            raise Warning("Length of positions does not match length of datasets.")
+        if len(xs) != len(datasets[0]):
+            raise Warning(f"Length of positions ({len(xs)}) does not match length of datasets ({len(datasets)}).")
         if _np.diff(xs).min() != _np.diff(xs).max():
             raise Warning("Positions must be equidistant.")
         dist = _np.diff(xs).min()
@@ -1194,6 +1195,17 @@ class BaseAxes:
         self._update_levels("ymin" if orientation == "vertical" else "xmin", min(m, 0))
         self._update_levels("ymax" if orientation == "vertical" else "xmax", M)
 
+        is_polar = False                                                    ## Temporary fix, needs proper implementation to fix edges and alignment in general cases for polar plots.
+        if isinstance(self, Axes): 
+            if self._projection=="polar": is_polar = True
+        elif isinstance(self, Secondary): 
+            if self._primary._projection=="polar": is_polar = True
+        if is_polar:
+            k = _np.repeat(k, 3)[1:-1]
+            v = _np.repeat(v, 3)[:-2]
+            v[::3] = 0
+            v[0] = 0
+
         if _np.count_nonzero(edge) > 0:
             lower = self._get_overlay()
             if bar_type + " stacked" in self._overlay_special.get(lower, {}):
@@ -1232,6 +1244,9 @@ class BaseAxes:
 
         fill = kwargs.pop("facecolor", kwargs.pop("fc", kwargs.pop("color", kwargs.pop("c", None))))
         draw = kwargs.pop("edgecolor", kwargs.pop("ec", None))
+        opacity = kwargs.pop("alpha", 1)
+        if opacity != 1:
+            element_args["alpha"] = opacity
         if fill:
             fill = self._match_color(fill)
         settings["fill"] = fill
@@ -1240,7 +1255,7 @@ class BaseAxes:
             settings["draw"] = draw
         else:
             settings["draw"] = "none"
-        for kw in ["label", "hatch", "hatch_color", "hatch_linewidth", "hatch_distance"]:
+        for kw in ["label", "hatch", "hatch_color", "hatch_linewidth", "hatch_distance", "ecolor", "capsize"]:
             if kw in kwargs:
                 element_args[kw] = kwargs.pop(kw)
         note = ",\n".join([self._parse_entry(k, v) for k, v in self._overlay_special.get(overlay, {}).items()]) if overlay in self._overlay_special else None
@@ -1250,6 +1265,10 @@ class BaseAxes:
             else:
                 settings["xbar legend"] = None
             settings[bar_type] = None
+        if is_polar:
+            for q in ["ybar", "xbar", "ybar interval", "xbar interval"]:
+                settings.pop(q, None)
+            note = ""
         return self._plot(k, v, yerr=kwargs.get("yerr", None), xerr=kwargs.get("xerr", None), overlay=overlay, settings=settings, note=note, **element_args)
 
     def bar_label(self, container, labels=None, **kwargs):
@@ -1722,7 +1741,7 @@ class BaseAxes:
 
     def set_ylabel(self, label, **kwargs):
         self._not_hidable()
-        kws = {"fontsize", "color", "c", "loc", "rotate"}
+        kws = {"fontsize", "color", "c", "loc", "rotation"}
         kwargs = self._check_kwargs("set_ylabel", kws, **kwargs)
         st = {}
         if "fontsize" in kwargs:
@@ -1749,12 +1768,17 @@ class BaseAxes:
             else:
                 st["at"] = {}
                 st["anchor"] = {}
-        if "rotate" in kwargs:
-            if kwargs["rotate"] not in ["vertical", "horizontal"]:
-                raise Warning(f"Invalid rotate: {kwargs['rotate']}. Must be one of 'vertical' or 'horizontal'.")
-            if kwargs["rotate"] == "horizontal":
-                if isinstance(self, Secondary):
-                    st["rotate"] = "-90"
+        if "rotation" in kwargs:
+            if isinstance(kwargs["rotation"], (int, float)):
+                st["rotate"] = str(kwargs["rotation"])
+            elif isinstance(kwargs["rotation"], str):
+                if kwargs["rotation"] not in ["vertical", "horizontal"]:
+                    raise Warning(f"Invalid rotation: {kwargs['rotation']}. Must be one of 'vertical' or 'horizontal'.")
+                if kwargs["rotation"] == "horizontal":
+                    if isinstance(self, Secondary):
+                        st["rotate"] = "-90"
+                    else:
+                        st["rotate"] = "-90"
                 else:
                     st["rotate"] = "-90"
             else:
@@ -1884,7 +1908,7 @@ class BaseAxes:
         if isinstance(self, Secondary):
             return self._primary.set_xlabel(label, **kwargs)
         self._not_hidable()
-        kws = {"fontsize", "color", "c", "loc", "rotate"}
+        kws = {"fontsize", "color", "c", "loc", "rotation"}
         kwargs = self._check_kwargs("set_xlabel", kws, **kwargs)
         st = {}
         if "fontsize" in kwargs:
@@ -1905,11 +1929,14 @@ class BaseAxes:
             else:
                 st["at"] = {}
                 st["anchor"] = {}
-        if "rotate" in kwargs:
-            if kwargs["rotate"] not in ["vertical", "horizontal"]:
-                raise Warning(f"Invalid rotate: {kwargs['rotate']}. Must be one of 'vertical' or 'horizontal'.")
-            if kwargs["rotate"] == "vertical":
-                st["rotate"] = "-90"
+        if "rotation" in kwargs:
+            if isinstance(kwargs["rotation"], (int, float)):
+                st["rotate"] = str(kwargs["rotation"])
+            elif isinstance(kwargs["rotation"], str):
+                if kwargs["rotation"] not in ["vertical", "horizontal"]:
+                    raise Warning(f"Invalid rotation: {kwargs['rotation']}. Must be one of 'vertical' or 'horizontal'.")
+                if kwargs["rotation"] == "vertical":
+                    st["rotate"] = "-90"
             else:
                 st["rotate"] = {}
         if "\n" in label:

@@ -479,19 +479,19 @@ class BaseAxes:
         rwidth: float | None = None,
         range: Tuple[float,float] | None = None,
         alpha: float = 1.0,
-        color: ColorLike | Sequence[ColorLike] = ...,
-        facecolor: ColorLike | Sequence[ColorLike] = ...,
-        fc: ColorLike | Sequence[ColorLike] = ...,
-        edgecolor: ColorLike | Sequence[ColorLike] = ...,
-        ec: ColorLike | Sequence[ColorLike] = ...,
-        align: Literal["left", "mid", "right"] = ...,
+        color: ColorLike | Sequence[ColorLike]|None = ...,
+        facecolor: ColorLike | Sequence[ColorLike]|None = ...,
+        fc: ColorLike | Sequence[ColorLike]|None = ...,
+        edgecolor: ColorLike | Sequence[ColorLike]|None = ...,
+        ec: ColorLike | Sequence[ColorLike]|None = ...,
+        align: Literal["left", "mid", "right"]|None = ...,
         stacked: bool = False,
         fill: bool = True,
-        hatch: str|Sequence[str] = ...,
-        hatch_color: ColorLike|Sequence[ColorLike] = ...,
-        hatch_linewidth: float|Sequence[float] = ...,
-        hatch_distance: float|Sequence[float] = ...,
-        label: Optional[str|Sequence[str]] = ...,
+        hatch: str|Sequence[str]|None = ...,
+        hatch_color: ColorLike|Sequence[ColorLike]|None = ...,
+        hatch_linewidth: float|Sequence[float]|None = ...,
+        hatch_distance: float|Sequence[float]|None = ...,
+        label: Optional[str|Sequence[str]]|None = ...,
         #**kwargs: Any
     ) -> Sequence[Graph]: 
         """
@@ -1863,7 +1863,7 @@ class BaseAxes:
         """
         ...
     
-    def set_ylabel(self, label: str, fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Literal["top", "center", "bottom"] = ..., rotate: Literal["vertical", "horizontal"] = ...) -> None: 
+    def set_ylabel(self, label: str, fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Literal["top", "center", "bottom"] = ..., rotation: Literal["vertical", "horizontal"]|float|int|None = ...) -> None: 
         """
         Set y-axis label.
 
@@ -1881,8 +1881,8 @@ class BaseAxes:
         loc: {"top", "center", "bottom"}, optional
             Location of label, default center
 
-        rotate: {"vertical", "horizontal"}, optional
-            Rotation of label, default vertical
+        rotation: {"vertical", "horizontal"}, int or float, optional
+            Rotation of label, default vertical. Angle in degrees from default position.
         """
         ...
     def set_ylim(self, *args: Any, bottom: Optional[float] = ..., top: Optional[float] = ...) -> None: 
@@ -1953,7 +1953,7 @@ class BaseAxes:
         """
         ...
 
-    def set_xlabel(self, label: str, fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ...) -> None: 
+    def set_xlabel(self, label: str, fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ..., rotation: Optional[Literal["vertical", "horizontal"]]|float|int|None = ...) -> None: 
         """
         Set x-axis label.
 
@@ -1970,6 +1970,9 @@ class BaseAxes:
 
         loc: {"left", "center", "right"}, optional
             Label location, default "center"
+
+        rotation: {"vertical", "horizontal"}, int or float, optional
+            Rotation of label, default horizontal. Angle in degrees from default position.
         """
         ...
     def set_title(self, title: str, fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ...) -> None: 

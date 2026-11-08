@@ -203,7 +203,7 @@ def subplots(
     """
     ...
 
-def subplot_mosaic(mosaic: str | list[list[str]], *, sharex: bool = False, sharey: bool = False, width_ratios: Optional[Sequence[float]] = None, height_ratios: Optional[Sequence[float]] = None, empty_sentinel: str = ".", figsize: Optional[tuple[float, float]] = None) ->  tuple[Figure, dict[str, Any]]:
+def subplot_mosaic(mosaic: str | list[list[str]], *, sharex: bool = False, sharey: bool = False, width_ratios: Optional[Sequence[float]] = None, height_ratios: Optional[Sequence[float]] = None, empty_sentinel: str = ".", figsize: Optional[tuple[float, float]] = None) ->  tuple[Figure, dict[str, Axes]]:
     """
     Create a figure and a set of subplots arranged in a mosaic layout.
 
