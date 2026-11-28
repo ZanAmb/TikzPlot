@@ -49,6 +49,11 @@ class BaseGraph:
             if hasattr(err[0], "__len__") and len(err[0]) == 2:
                 return np.asarray(err), True
             return np.asarray(err), False
+        if isinstance(err, (list, tuple)) and len(err) == 2:
+            if len(err[0]) == n and len(err[1]) == n:
+                return np.asarray(err).T, True
+            else:
+                return np.vstack([np.asarray([err[0]] * n), np.asarray([err[1]] * n)]).T, True
         raise ValueError("Invalid errorbar specification")
     
     def _style_string(self):
@@ -842,9 +847,15 @@ class Graph(BaseGraph):
             else:
                 table_opts = "x=x,y=y"
             if self._xerr is not None:
-                table_opts += ",x error=xerror"
+                if self._x_asym:
+                    table_opts += ",x error plus=xerrplus,x error minus=xerrminus"
+                else:
+                    table_opts += ",x error=xerror"
             if self._yerr is not None:
-                table_opts += ",y error=yerror"
+                if self._y_asym:
+                    table_opts += ",y error plus=yerrplus,y error minus=yerrminus"
+                else:
+                    table_opts += ",y error=yerror"
             if "scatter" in self._settings:
                 if "cmap" in self._style:
                     table_opts += ",meta=color"

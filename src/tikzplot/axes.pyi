@@ -145,10 +145,10 @@ class BaseAxes:
             Size of arrows along streamlines. Default is 1.0.
 
         minlength: float, optional
-            Minimum length of streamlines. Streamlines shorter than this will be discarded. Default is 0.1.
+            Minimum length of streamlines (relative, where 1 is the dimension of the domain). Streamlines shorter than this will be discarded. Default is 0.1.
 
         maxlength: float, optional
-            Maximum length of streamlines. Streamlines longer than this will be truncated. Default is 4.0.
+            Maximum length of streamlines (relative, where 1 is the dimension of the domain). Streamlines longer than this will be truncated. Default is 4.0.
 
         integration_direction: {"forward", "backward", "both"}, optional
             Direction of integration for streamlines. Default is "both".

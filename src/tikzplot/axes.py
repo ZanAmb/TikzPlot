@@ -302,32 +302,36 @@ class BaseAxes:
 
         x_min, x_max = (x.min(), x.max())
         y_min, y_max = (y.min(), y.max())
+        domain_dx = abs(x_max - x_min) if x_max != x_min else 1.0
+        domain_dy = abs(y_max - y_min) if y_max != y_min else 1.0
         x_1d = _np.asarray(x[0, :] if x.ndim == 2 else x).flatten()
         y_1d = _np.asarray(y[:, 0] if y.ndim == 2 else y).flatten()
-        interp_u = RegularGridInterpolator((x_1d, y_1d), u.T, bounds_error=False, fill_value=0.0)
-        interp_v = RegularGridInterpolator((x_1d, y_1d), v.T, bounds_error=False, fill_value=0.0)
+        x_1d_n = (x_1d - x_min) / domain_dx
+        y_1d_n = (y_1d - y_min) / domain_dy
+        interp_u = RegularGridInterpolator((x_1d_n, y_1d_n), u.T / domain_dx, bounds_error=False, fill_value=0.0)
+        interp_v = RegularGridInterpolator((x_1d_n, y_1d_n), v.T / domain_dy, bounds_error=False, fill_value=0.0)
         start_points_set = start_points is not None
         if start_points is None:
             nx = int(10 * density)
             ny = int(10 * density)
-            xs = _np.linspace(x_min, x_max, nx + 1)
-            ys = _np.linspace(y_min, y_max, ny + 1)
+            xs = _np.linspace(0, 1, nx + 1)
+            ys = _np.linspace(0, 1, ny + 1)
             xc = 0.5 * (xs[:-1] + xs[1:])
             yc = 0.5 * (ys[:-1] + ys[1:])
             seed_x, seed_y = _np.meshgrid(xc, yc)
             seeds = _np.column_stack([seed_x.ravel(), seed_y.ravel()])
             if not broken_streamlines:
                 dist_to_boundary = _np.minimum(
-                    _np.minimum(seeds[:, 0] - x_min, x_max - seeds[:, 0]),
-                    _np.minimum(seeds[:, 1] - y_min, y_max - seeds[:, 1])
+                    _np.minimum(seeds[:, 0], 1 - seeds[:, 0]),
+                    _np.minimum(seeds[:, 1], 1 - seeds[:, 1])
                 )
                 sort_idx = _np.argsort(dist_to_boundary)
                 seeds = seeds[sort_idx]
         else:
-            seeds = _np.asarray(start_points)
+            seeds = _np.asarray(start_points).copy()
+            seeds[:, 0] = (seeds[:, 0] - x_min) / domain_dx
+            seeds[:, 1] = (seeds[:, 1] - y_min) / domain_dy
 
-        domain_dx = abs(x_max - x_min)
-        domain_dy = abs(y_max - y_min)
         if start_points_set and not broken_streamlines:
             ignore_length = True
             skip_used_starts = False
@@ -354,9 +358,10 @@ class BaseAxes:
         current_line_seeds = _np.zeros(len(seeds), dtype=bool)
         nx_seed = int(10 * density)
         ny_seed = int(10 * density)
-        dx_seed = domain_dx / nx_seed if domain_dx > 0 else 1.0
-        dy_seed = domain_dy / ny_seed if domain_dy > 0 else 1.0
+        dx_seed = 1.0 / nx_seed
+        dy_seed = 1.0 / ny_seed
         R_SQ_THRESH = 0.0625
+        closed_loop_start_guard = 2 * _np.sqrt(R_SQ_THRESH) * max(dx_seed, dy_seed)
         def integrate_seed(start_point, maxlength=100.0, max_step=0.05, direction='both'):
             x0, y0 = start_point
             eps = 1e-8
@@ -368,7 +373,7 @@ class BaseAxes:
                 return [vel_x / norm, vel_y / norm]
             def out_of_bounds_event(s, state):
                 px, py = state
-                return min(px - x_min, x_max - px, py - y_min, y_max - py)
+                return min(px, 1 - px, py, 1 - py)
             out_of_bounds_event.terminal = True # type: ignore
             out_of_bounds_event.direction = -1  # type: ignore
             def stagnation_event(s, state):
@@ -378,7 +383,7 @@ class BaseAxes:
             stagnation_event.terminal = True    # type: ignore
             stagnation_event.direction = -1     # type: ignore
             def closed_loop_event(s, state):
-                if abs(s) < 1.0:
+                if abs(s) < closed_loop_start_guard:
                     return 1.0
                 px, py = state
                 dist_sq = ((px - x0) / dx_seed)**2 + ((py - y0) / dy_seed)**2
@@ -410,16 +415,44 @@ class BaseAxes:
                 s_eval = _np.linspace(0.0, s_final, max(50, int(abs(s_final) * 50)))
                 dense_pts = sol.sol(s_eval)
                 x_pts, y_pts = dense_pts[0], dense_pts[1]
+                closed_at_seed = sol.t_events[2].size > 0
+                is_closed = closed_at_seed
+                if not is_closed:
+                    cell_x = _np.sqrt(R_SQ_THRESH) * dx_seed
+                    cell_y = _np.sqrt(R_SQ_THRESH) * dy_seed
+                    min_loop_length = max(dx_seed, dy_seed)
+                    visited = defaultdict(list)
+                    for i, (px, py) in enumerate(zip(x_pts, y_pts)):
+                        key = (int(px / cell_x), int(py / cell_y))
+                        for gx in range(key[0] - 1, key[0] + 2):
+                            for gy in range(key[1] - 1, key[1] + 2):
+                                for j in visited.get((gx, gy), []):
+                                    if abs(s_eval[i] - s_eval[j]) < min_loop_length:
+                                        continue
+                                    dist_sq = ((px - x_pts[j]) / dx_seed)**2 + ((py - y_pts[j]) / dy_seed)**2
+                                    if dist_sq < R_SQ_THRESH:
+                                        x_pts = x_pts[j:i + 1]
+                                        y_pts = y_pts[j:i + 1]
+                                        x_pts[-1] = x_pts[0]
+                                        y_pts[-1] = y_pts[0]
+                                        is_closed = True
+                                        break
+                                if is_closed:
+                                    break
+                            if is_closed:
+                                break
+                        if is_closed:
+                            break
+                        visited[key].append(i)
+                if closed_at_seed:
+                    x_pts = _np.append(x_pts, x0)
+                    y_pts = _np.append(y_pts, y0)
                 if mark_used:
                     for px, py in zip(x_pts, y_pts):
                         dist_sq = ((px - seeds[:, 0]) / dx_seed)**2 + ((py - seeds[:, 1]) / dy_seed)**2
                         close_seeds = dist_sq < R_SQ_THRESH
                         seed_used[close_seeds] = True
                         current_line_seeds[close_seeds] = True
-                is_closed = (sol.t_events[2].size > 0)
-                if is_closed:
-                    x_pts = _np.append(x_pts, x0)
-                    y_pts = _np.append(y_pts, y0)
                 return x_pts, y_pts, is_closed
             if direction == 'forward':
                 return finalize_trajectory_and_mark(run_solver(maxlength))
@@ -432,7 +465,7 @@ class BaseAxes:
                     return x_fwd, y_fwd, True
                 fwd_pts = _np.column_stack([x_fwd, y_fwd]) if len(x_fwd) > 5 else None
                 def hit_fwd_line_event(s, state):
-                    if fwd_pts is None or abs(s) < 1.0:
+                    if fwd_pts is None or abs(s) < closed_loop_start_guard:
                         return 1.0
                     px, py = state
                     dist_sq = ((px - fwd_pts[:, 0]) / dx_seed)**2 + ((py - fwd_pts[:, 1]) / dy_seed)**2
@@ -442,7 +475,15 @@ class BaseAxes:
                 sol_bwd = run_solver(-maxlength, extra_events=[hit_fwd_line_event])
                 x_bwd, y_bwd, is_closed_bwd = finalize_trajectory_and_mark(sol_bwd)
                 hit_fwd_line = sol_bwd.t_events[4].size > 0 if len(sol_bwd.t_events) > 4 else False
-                is_closed = is_closed_bwd or hit_fwd_line
+                if is_closed_bwd:
+                    return x_bwd[::-1], y_bwd[::-1], True
+                if hit_fwd_line and fwd_pts is not None:
+                    px, py = x_bwd[-1], y_bwd[-1]
+                    dist_sq = ((px - fwd_pts[:, 0]) / dx_seed)**2 + ((py - fwd_pts[:, 1]) / dy_seed)**2
+                    join_idx = int(_np.argmin(dist_sq))
+                    x_fwd = x_fwd[:join_idx + 1]
+                    y_fwd = y_fwd[:join_idx + 1]
+                is_closed = hit_fwd_line
                 if len(x_bwd) > 0 and len(x_fwd) > 0:
                     x_full = _np.concatenate([x_bwd[::-1], x_fwd[1:]])
                     y_full = _np.concatenate([y_bwd[::-1], y_fwd[1:]])
@@ -471,7 +512,7 @@ class BaseAxes:
         grid_cell_size_y = dy_seed * 0.5
         spatial_grid = defaultdict(list)
         def get_grid_key(px, py):
-            return int((px - x_min) / grid_cell_size_x), int((py - y_min) / grid_cell_size_y)
+            return int(px / grid_cell_size_x), int(py / grid_cell_size_y)
         def perp_dist(px, py, ax, ay, bx, by):
             npx, npy = px / dx_seed, py / dy_seed
             nax, nay = ax / dx_seed, ay / dy_seed
@@ -532,11 +573,14 @@ class BaseAxes:
         st = {}
         settings: dict[str, Any] = {"streamplot": {}}
         for x_seg, y_seg in final_streamlines:
+            x_plot = x_min + x_seg * (x_max - x_min)
+            y_plot = y_min + y_seg * (y_max - y_min)
             if cmap is not None:
-                vs = _np.hypot(interp_u(_np.column_stack([x_seg, y_seg])), interp_v(_np.column_stack([x_seg, y_seg])))
-                lines[0].append(list(zip(x_seg, y_seg, vs)))
+                points = _np.column_stack([x_seg, y_seg])
+                vs = _np.hypot(interp_u(points) * domain_dx, interp_v(points) * domain_dy)
+                lines[0].append(list(zip(x_plot, y_plot, vs)))
             else:
-                lines[0].append(list(zip(x_seg, y_seg)))
+                lines[0].append(list(zip(x_plot, y_plot)))
         ol = None
         settings["empty line"] = "jump"
         if cmap is not None:
@@ -562,14 +606,10 @@ class BaseAxes:
             arrow_u = []
             arrow_v = []
             arrow_c = []
-            scale_x = 1.0 / domain_dx if domain_dx > 0 else 1.0
-            scale_y = 1.0 / domain_dy if domain_dy > 0 else 1.0
             for x_seg, y_seg in final_streamlines:
                 if len(x_seg) < 2:
                     continue
-                dx_norm = _np.diff(x_seg) * scale_x
-                dy_norm = _np.diff(y_seg) * scale_y
-                step_lengths = _np.hypot(dx_norm, dy_norm)
+                step_lengths = _np.hypot(_np.diff(x_seg), _np.diff(y_seg))
                 cum_len = _np.concatenate([[0.0], _np.cumsum(step_lengths)])
                 total_len = cum_len[-1]
                 if total_len == 0.0:
@@ -582,12 +622,12 @@ class BaseAxes:
                     frac = (t_len - cum_len[idx]) / ds if ds > 0 else 0.0
                     px = x_seg[idx] + frac * (x_seg[idx + 1] - x_seg[idx])
                     py = y_seg[idx] + frac * (y_seg[idx + 1] - y_seg[idx])
-                    pu = float(interp_u((px, py)))
-                    pv = float(interp_v((px, py)))
+                    pu = float(interp_u((px, py))) * domain_dx
+                    pv = float(interp_v((px, py))) * domain_dy
                     p_norm = _np.hypot(pu, pv)
                     if p_norm > 1e-8:
-                        arrow_x.append(px)
-                        arrow_y.append(py)
+                        arrow_x.append(x_min + px * (x_max - x_min))
+                        arrow_y.append(y_min + py * (y_max - y_min))
                         arrow_u.append(pu / p_norm)
                         arrow_v.append(pv / p_norm)
                         arrow_c.append(p_norm)
@@ -3134,6 +3174,7 @@ class Axes(BaseAxes):
                     axis_opt_str[i] += entry
         if TikzConfig.SCHOOL_AXIS:
             axis_opt_str[1] += f",\n axis lines=middle,\n xlabel style={{at={{(ticklabel* cs:{1+TikzConfig.SCHOOL_AXIS_LABEL_MARGIN})}},anchor=north}},\n ylabel style={{at={{(ticklabel* cs:{1+TikzConfig.SCHOOL_AXIS_LABEL_MARGIN})}},anchor=east}}"
+            axis_opt_str[2] += f",\n axis lines=middle,\n xlabel style={{at={{(ticklabel* cs:{1+TikzConfig.SCHOOL_AXIS_LABEL_MARGIN})}},anchor=north}},\n ylabel style={{at={{(ticklabel* cs:{1+TikzConfig.SCHOOL_AXIS_LABEL_MARGIN})}},anchor=east}}"
             if ("xmin" in self._axis_options and self._axis_options["xmin"] == 0) or ("xmax" in self._axis_options and self._axis_options["xmax"] == 0):
                 self._axis_options["extra x ticks"] = r"{0}"
             if ("ymin" in self._axis_options and self._axis_options["ymin"] == 0) or ("ymax" in self._axis_options and self._axis_options["ymax"] == 0):
