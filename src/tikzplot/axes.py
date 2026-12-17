@@ -1990,7 +1990,7 @@ class BaseAxes:
         if isinstance(self, Secondary):
             return self._primary.set_title(title, **kwargs)
         self._not_hidable()
-        kws = {"fontsize", "color", "c", "loc"}
+        kws = {"fontsize", "color", "c", "loc", "y", "pad"}
         kwargs = self._check_kwargs("set_title", kws, **kwargs)
         st = {}
         if "fontsize" in kwargs:
@@ -1998,19 +1998,32 @@ class BaseAxes:
         if "color" in kwargs or "c" in kwargs:
             c = kwargs.get("color", kwargs.get("c", None))
             st["text"] = self._match_color(c)
+        if "pad" in kwargs:
+            if isinstance(kwargs["pad"], (int, float)):
+                st["yshift"] = str(kwargs["pad"]-6) + "pt"
+            else:
+                raise Warning(f"Invalid pad: {kwargs['pad']}. Must be a number.")
+        yloc = kwargs.get("y", 1.0)
         if "loc" in kwargs:
             loc = kwargs["loc"]
             if loc not in ["left", "center", "right"]:
                 raise Warning(f"Invalid loc: {loc}. Must be one of 'left', 'center', or 'right'.")
             if loc == "left":
-                st["at"] = "{(0.0,1.0)}"
+                st["at"] = f"{{(0.0,{yloc})}}"
                 st["anchor"] = "south west"
             elif loc == "right":
-                st["at"] = "{(1.0,1.0)}"
+                st["at"] = f"{{(1.0,{yloc})}}"
                 st["anchor"] = "south east"
             else:
                 st["at"] = {}
-                st["anchor"] = {}
+                if yloc is None:
+                    st["anchor"] = {}
+                else:
+                    st["anchor"] = "south"
+                    st["at"] = f"{{(0.5,{yloc})}}"
+        else:
+            st["anchor"] = "south"
+            st["at"] = f"{{(0.5,{yloc})}}"
         if "\n" in title:
             title = title.replace("\n", r"\\")
             st["align"] = "center"

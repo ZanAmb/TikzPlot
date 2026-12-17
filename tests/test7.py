@@ -51,7 +51,7 @@ ax = axs[1, 0]
 ax.semilogy(x, np.abs(y) + 1e-2, color="purple", label="sin")
 ax.grid(which="both")
 ax.legend(["$|\\sin(x)|$"])
-ax.set_title("Semilog Y\n title in two lines")
+ax.set_title("Semilog Y\n title in two lines", pad=4)
 
 # =========================
 # (4) Errorbar + fill_between

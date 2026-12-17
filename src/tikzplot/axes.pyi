@@ -1975,7 +1975,7 @@ class BaseAxes:
             Rotation of label, default horizontal. Angle in degrees from default position.
         """
         ...
-    def set_title(self, title: str, fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ...) -> None: 
+    def set_title(self, title: str, fontsize: Optional[FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ..., pad: float = 6, y: float = 1.0) -> None: 
         """
         Set plot title.
 
@@ -1992,6 +1992,12 @@ class BaseAxes:
 
         loc: {"left", "center", "right"}, optional
             Title location, default "center"
+        
+        pad: float, optional
+            Padding between title and axes in pt, default 6
+
+        y: float, optional
+            Vertical position of the title in relative axes coordinates (0 bottom, 1 top), default 1.0
         """
         ...
     def grid(self, visible: bool = True, which: Literal["major","minor","both"] = "major", alpha: float = 1.0, color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., linestyle: Optional[LineStyle] = ..., ls: Optional[LineStyle] = ..., linewidth: Optional[float]= ..., lw: Optional[float] = ...) -> None: 

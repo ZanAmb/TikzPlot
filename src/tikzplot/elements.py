@@ -879,10 +879,15 @@ class Graph(BaseGraph):
                 return f"\\addplot [forget plot,\n{style}] table [{table_opts}] {{{datapoints}}}{self._endnotes};"
             return ""
         elif TikzConfig.SAVE_DATAPOINTS or not (TikzConfig.SAVE_DATAPOINTS and not TikzConfig.UPDATE_STYLE_ONLY):
-            if self._label and self._axes._legend_on:
+            if self._label and (self._axes._legend_on or self._axes._overlay_legend):
                 if label_opts:
-                    return f"\\addplot [{style}] {self._special}{self._endnotes};\\addlegendentry[{label_opts}]{{{tex_text(self._label)}}}"
-                return f"\\addplot [{style}] {self._special}{self._endnotes};\\addlegendentry{{{tex_text(self._label)}}}"
+                    l = f"\\addlegendentry[{label_opts}]{{{tex_text(self._label)}}}"
+                else:
+                    l = f"\\addlegendentry{{{tex_text(self._label)}}}"
+                if self._axes._legend_on:
+                    return f"\\addplot [{style}] {self._special}{self._endnotes};{l}"
+                self._axes._add_overlay_legend_entry(f"\\addlegendimage{{{style.replace('\n', ' ')}}}{l}")
+                return f"\\addplot [forget plot,\n{style}] {self._special}{self._endnotes};"
             return f"\\addplot [forget plot,\n{style}] {self._special}{self._endnotes};"
         else:
             return ""

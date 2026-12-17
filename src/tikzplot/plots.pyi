@@ -280,7 +280,7 @@ def ylabel(abel: str, fontsize: Optional[float] = ..., color: Optional[ColorLike
         """
         ...
 
-def title(title: str, fontsize: Optional[float|FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ...) -> None: 
+def title(title: str, fontsize: Optional[float|FontSize] = ..., color: Optional[ColorLike] = ..., c: Optional[ColorLike] = ..., loc: Optional[Literal["left", "center", "right"]] = ..., pad: float = 6, y: float = 1.0) -> None: 
         """
         Set plot title.
 
@@ -297,6 +297,12 @@ def title(title: str, fontsize: Optional[float|FontSize] = ..., color: Optional[
 
         loc: {"left", "center", "right"}, optional
             Title location, default "center"
+
+        pad: float, optional
+            Padding between title and axes in pt, default 6
+
+        y: float, optional
+            Vertical position of the title in relative axes coordinates (0 bottom, 1 top), default 1.0
         """
         ...
 
